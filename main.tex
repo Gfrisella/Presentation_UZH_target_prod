@@ -1,0 +1,664 @@
+%% The Nov-4 target production (SHiP muon source). bt_beamer layout, LuaLaTeX: latexmk main.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamerthemebt}
+\usepackage{booktabs,siunitx}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\tikzset{
+  bx/.style={draw=cern, fill=tint, rounded corners=1.5pt, line width=0.4pt, inner sep=3.3pt, align=center, font=\fontsize{7pt}{8.6pt}\selectfont, text width=#1},
+  bx/.default=3.2cm,
+  hx/.style={bx=#1, draw=orange, fill=white, line width=0.6pt},
+  hx/.default=3.2cm,
+  gx/.style={bx=#1, draw=grey, fill=white},
+  gx/.default=3.2cm,
+  ar/.style={-{Stealth[length=3.6pt]}, line width=0.75pt, color=cern},
+  al/.style={font=\fontsize{6pt}{7pt}\selectfont, color=muted, align=center},
+  grp/.style={draw=rule, rounded corners=2pt, dashed, inner sep=3pt},
+  gt/.style={font=\fontsize{7pt}{8pt}\selectfont\bfseries, color=muted, anchor=south west},
+}
+\graphicspath{{plots/}{figs/}}
+\sisetup{exponent-product=\cdot,separate-uncertainty}
+\renewcommand{\btshort}{Nov-4 muon source}
+\renewcommand{\btdate}{2 Dec 2026}
+\newcommand{\btb}{\fontsize{6.1pt}{8.2pt}\selectfont}
+\newcommand{\btf}{\fontsize{5.4pt}{7.2pt}\selectfont}
+\newcommand{\bts}{\fontsize{4.9pt}{6.4pt}\selectfont}
+\newcommand{\headline}[3]{{\fontsize{17pt}{19pt}\selectfont\color{cern}#1}\,{\fontsize{8pt}{9pt}\selectfont\color{cern}#2}\par\vspace{2pt}{\fontsize{5.2pt}{6.6pt}\selectfont\color{muted}#3\par}\vspace{4pt}}
+\newcommand{\outlineframe}[1]{\begin{btframe}{}{Outline}\begin{outlinelist}
+ \outlineitem{1}{The chain}{from the proton to the muon sample, CPU time, normalisation, components}{\ifnum#1=0 1\else\ifnum#1=1 1\else 0.3\fi\fi}
+ \outlineitem{2}{Settings of each production}{beam, target; Pythia 8 (min.\ bias, quarkonia); Pythia 6 cascade (charm, beauty)}{\ifnum#1=0 1\else\ifnum#1=2 1\else 0.3\fi\fi}
+ \outlineitem{3}{Geant4 propagation}{cascade in the target, every muon source, importance sampling}{\ifnum#1=0 1\else\ifnum#1=3 1\else 0.3\fi\fi}
+ \outlineitem{4}{Products and multiplicity}{muon parents, spectra per component}{\ifnum#1=0 1\else\ifnum#1=4 1\else 0.3\fi\fi}
+ \outlineitem{5}{Validation and comparison}{FairShip 2026 on the same target, the 2018 FairShip sample}{\ifnum#1=0 1\else\ifnum#1=5 1\else 0.3\fi\fi}
+ \outlineitem{6}{Neutrinos (Nov-9)}{the same chain in neutrino mode, comparison with FairShip GSimple 2026}{\ifnum#1=0 1\else\ifnum#1=6 1\else 0.3\fi\fi}
+\end{outlinelist}\end{btframe}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[cern] (current page.south west) rectangle (current page.north east);
+  \node[anchor=north west,text width=330pt,align=left,text=white,inner sep=0,font=\fontsize{16.4pt}{18pt}\selectfont]
+    at ([xshift=22.8pt,yshift=-70pt]current page.north west) {The Nov-4 muon source};
+  \node[anchor=north west,text width=380pt,align=left,text=white!88!cern,inner sep=0,font=\fontsize{7.74pt}{9.5pt}\selectfont]
+    at ([xshift=22.8pt,yshift=-100pt]current page.north west) {How the muons and neutrinos from the SHiP target were produced: Pythia 8, Geant4, the Pythia 6 charm cascade, importance sampling, and comparisons with FairShip};
+  \node[anchor=north west,text width=380pt,align=left,text=white,inner sep=0,font=\fontsize{6.6pt}{10.5pt}\selectfont]
+    at ([xshift=22.8pt,yshift=-140pt]current page.north west) {\underline{Guglielmo Frisella}\textsuperscript{1, 2}, Shah Rukh Qasim\textsuperscript{1}\par\vspace{2.7pt}{\fontsize{4.78pt}{7.2pt}\selectfont\color{white!78!cern}\textsuperscript{1}University of Zurich\newline{}\textsuperscript{2}European Organization for Nuclear Research (CERN)}};
+  \node[anchor=south west,inner sep=0,text=white!78!cern,font=\fontsize{5.2pt}{6pt}\selectfont]
+    at ([xshift=22.8pt,yshift=17.3pt]current page.south west) {2 December 2026};
+  \node[anchor=south east,inner sep=0] at ([xshift=-22.8pt,yshift=15.5pt]current page.south east)
+    {\includegraphics[height=13.7pt]{logos/logo_uzh.png}\hspace{9pt}\includegraphics[height=20pt]{logos/logo_ship.png}};
+\end{tikzpicture}
+\end{frame}}
+
+\outlineframe{0}
+
+
+
+% ================================================================ 1
+\section{The chain}
+
+\begin{btframe}{1 · The chain · strategy}{Production strategy: four samples instead of one}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\begin{tikzpicture}
+    \node[font=\fontsize{7pt}{8pt}\selectfont\bfseries, color=muted] at (3.9,0.75) {what it contains};
+    \node[font=\fontsize{7pt}{8pt}\selectfont\bfseries, color=muted] at (8.6,0.75) {how it is made};
+    \node[font=\fontsize{7pt}{8pt}\selectfont\bfseries, color=muted] at (13.3,0.75) {simulated $\to$ worth (real protons)};
+    \node[bx=2.3cm, minimum height=4.6cm] (p) at (0,-1.95) {\textbf{400\,GeV proton}\\on the target\\[3pt]one physical process,\\split by what\\makes the muon};
+    \foreach \y/\n/\what/\how/\stat/\st in {
+      0/mb/{\textbf{min.\ bias}: every muon source except heavy flavour and quarkonia: $\pi$, K, $\eta\,\omega\,\rho\,\phi$, $\gamma\to\mu\mu$, \dots}/{Pythia 8 + Geant4, Russian roulette; muons from charm, beauty or quarkonia left to the samples below}/{\num{3e9} $\to$ \num{3e9}}/bx,
+      -1.3/on/{\textbf{quarkonia}: J/$\psi$, $\psi'$, $\Upsilon\to\mu\mu$, rare and hard}/{Pythia 8 events, \textbf{only those with a quarkonium} are kept and followed (filter); each decay repeated 20$\times$}/{\num{5e10} $\to$ \num{5e10}\\(17$\times$ min.\ bias)}/hx,
+      -2.6/ch/{\textbf{charm}: D, D$_s$, $\Lambda_c\to\mu\nu X$; \num{6.1e-3} charm hadrons per proton}/{Pythia 6: \textbf{one $c\bar c$ forced} in every interaction of the cascade, weight = its probability}/{\num{3e7} $\to$ \num{3e10}\\(10$\times$ min.\ bias)}/hx,
+      -3.9/be/{\textbf{beauty}: B, $\Lambda_b\to\mu X$; \num{5.3e-7} beauty hadrons per proton}/{as charm with $b\bar b$ (\texttt{MSEL=5}), decays by Pythia 8}/{\num{1e7} $\to$ \num{7e13}\\($2\times10^4\times$ min.\ bias)}/hx}
+    {
+      \node[\st=4.4cm, minimum height=1.05cm] (w\n) at (3.9,\y) {\what};
+      \node[bx=4.4cm, minimum height=1.05cm] (h\n) at (8.6,\y) {\how};
+      \node[bx=3.6cm, minimum height=1.05cm] (s\n) at (13.3,\y) {\stat};
+      \draw[ar] (p.east |- w\n.west) -- (w\n.west); \draw[ar] (w\n) -- (h\n); \draw[ar] (h\n) -- (s\n);
+    }
+  \end{tikzpicture}}\par\vspace{4pt}
+  \btf
+  \begin{itemize}
+    \item in one plain sample the rare sources would be starved: \num{3e9} min.-bias protons contain only $\sim$\num{1.6e3} beauty hadrons ($\num{5.3e-7}$ per proton), each giving at most a few muons
+    \item each sample is normalised to its own protons ($w\times\num{4e13}/N_\text{p}$) and the four are simply added: no double counting
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{1 · The chain · overview}{How the production was organised}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \resizebox{\textwidth}{!}{\begin{tikzpicture}
+        \node[gt] at (-1.55,1.05) {CSCS Eiger: \num{11900} independent jobs (slices)};
+        \node[bx=2.9cm] (mb) at (0,0.5) {\textbf{min.\ bias}: 6000 slices\\$\times$ \num{5e5} protons};
+        \node[bx=2.9cm] (on) at (0,-0.55) {\textbf{quarkonia}: 2500 slices\\$\times$ \num{2e7} Pythia events};
+        \node[bx=2.9cm] (ch) at (0,-1.6) {\textbf{charm}: 3000 slices\\$\times$ \num{1e4} protons};
+        \node[bx=2.9cm] (be) at (0,-2.65) {\textbf{beauty}: 400 slices\\$\times$ \num{2.5e4} protons};
+        \node[grp, fit=(mb)(be)] (eig) {};
+        \node[bx=2.9cm] (files) at (4.1,0.0) {\textbf{one file per slice}\\a table of muons, 1 row = 1 muon:\\position, momentum, charge,\\parent, process, \textbf{weight}};
+        \node[hx=2.9cm] (norm) at (4.1,-2.1) {\textbf{normalise}\\per component\\$w\times\num{4e13}/N_\text{protons}$\\= muons per spill};
+        \node[hx=2.6cm] (out) at (8.0,-1.05) {\textbf{the sample}\\\num{2.62e9} rows, 145\,GB\\$\sum w$ = \num{4.69e10}\\muons per spill};
+        \draw[ar] (eig.east) -- (files.west -| eig.east) -- (files.west);
+        \draw[ar] (files) -- (norm);
+        \draw[ar] (norm.east) -- ++(4mm,0) |- (out.west);
+      \end{tikzpicture}}\par\vspace{6pt}
+      \begin{mathbox}{5.4pt}
+        \textbf{Example: what a weight means.} The \num{2.62e9} rows have a mean weight $\approx18$, so
+        \[ \textstyle\sum_\text{all rows} w = \num{4.69e10}\ \text{muons} = \text{the muon flux of one spill of \num{4e13} p.o.t.} \]
+        A row with $w=18$ stands for 18 real muons in every spill. A rate in any region of phase space is $R=\sum_{\text{rows in it}}w$, with statistical error $\sqrt{\sum w^2}$.
+      \end{mathbox}
+    \end{column}
+    \begin{column}{0.45\textwidth}\btb
+      \begin{itemize}
+        \item \textbf{CSCS Eiger}: the CPU supercomputer of the Swiss National Supercomputing Centre; one node = 128 CPU cores. The whole production: $\sim$102 node-hours $\approx$ \num{1.3e4} core-hours
+        \item \textbf{slice}: one independent job, a batch of protons with its own random seed, writing one file. Many small jobs run in parallel and a failed one is simply re-run
+        \item \textbf{random numbers}: every slice has its own seeds (slice $k$: Pythia $1000+k$, Geant4 $5000+k$, beam spot $7000+k$), so no two slices repeat the same events
+        \item \textbf{cost}: 7--10\,ms of one core per min.-bias proton (6.8\,ms on Eiger, 9.9\,ms on the UZH farm), i.e.\ $\approx\num{2.5e-6}$ core-hours per p.o.t.; details on the next slide
+        \item \textbf{rows}: one row = one stored muon with its weight (how many real muons it stands for). \num{2.62e9} rows stand for \num{4.69e10} muons per spill
+        \item \textbf{normalisation}: each component is divided by its own number of simulated protons and multiplied by \num{4e13}, so the weights are muons per spill and the four components add up directly
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+\begin{btframe}{1 · The chain · CPU}{CPU time per production type}
+  \centering
+  \includegraphics[width=0.92\textwidth]{cpu.pdf}
+  \btf
+  \begin{itemize}
+    \item CPU time per slice measured on the UZH farm with the production settings (64 / 16 / 8 / 4 slices), scaled to the production size; total \textbf{$\approx\num{1.05e4}$ core-hours} (Eiger booked $\approx\num{1.3e4}$)
+    \item min.\ bias costs most in total (3 billion protons); charm and beauty are the most expensive per proton (Pythia 6 run on every cascade interaction), quarkonia the cheapest (Pythia only, filtered)
+    \item time: 95 Eiger nodes in parallel ($\sim$1 slice per core) $\Rightarrow$ $\sim$1\,h of computing, $\sim$102 node-hours; 11\,h from submission to the last slice (queue); one core alone would need $\sim$1.2 years
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{1 · The chain · normalisation}{Four components, each normalised to its own protons}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}\bts
+      \begin{tabular}{@{}lrrrr@{}}
+        \headrule
+        component & slices $\times$ protons & rows (counts) & $\mu$ / spill & share \\ \rowrule
+        min.\ bias (non-HF) & $6000\times\num{5e5}$ & \num{1.71e9} & \num{3.95e10} & 84\,\% \\
+        charm (forced) & $3000\times\num{1e4}$ & \num{4.1e8} & \num{7.2e9} & 15\,\% \\
+        quarkonia & $2500\times\num{2e7}$ & \num{1.7e8} & \num{1.9e8} & 0.4\,\% \\
+        beauty (forced) & $400\times\num{2.5e4}$ & \num{3.2e8} & \num{2.4e6} & $<$0.01\,\% \\ \rowrule
+        total & & \num{2.62e9} & \num{4.69e10} & \\ \headrule
+      \end{tabular}\par\vspace{8pt}\btb
+      \begin{itemize}
+        \item weight of a row = real muons per spill: $w = w_\text{decay}/n_\text{rep}\times\num{4e13}/N_\text{protons}$
+        \item 15 years = \num{1.5e7} spills = \num{6e20} p.o.t.
+        \item rows are not independent muons: decays are split 10$\times$ (20$\times$ onia) and weights differ; effective statistics $n_\text{eff}\approx\num{3e8}$ equal-weight muons ($p>10$\,GeV at the exit)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth]{comp_flux.pdf}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+
+
+% ================================================================ 2
+\section{Settings of each production}
+\outlineframe{2}
+
+\begin{btframe}{2 · Settings · all productions}{Beam spot and target}
+  \centering
+  \includegraphics[width=0.62\textwidth]{target_xz.pdf}\hfill\includegraphics[width=0.34\textwidth]{xy_exit.pdf}
+  \btf
+  \begin{itemize}
+    \item target = FairShip default \texttt{target\_config.yaml}: 19 W plates, 144.3\,cm W on axis, $\varnothing$\,25\,cm, each clad in 1.5\,mm Ta, gaps of pressurised He, in an Inconel vessel and a steel enclosure; 55\,cm (front) / 25\,cm (sides, back) Cu proximity shielding in a vacuum box
+    \item beam as FairShip: Gaussian $\sigma=0.8$\,cm in $x,y$ + painting on a circle of $R=5$\,cm (right, dashed); interaction point from the optical depth with Geant4's proton inelastic length (survival $\sim e^{-17}$); target nucleon p or n with the $Z/A$ of the material
+    \item muons recorded where they leave the target station (green arrow), the input of the muon-shield simulation
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · one proton}{How one proton is simulated (min.\ bias component)}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\begin{tikzpicture}[node distance=7.2mm and 9.45mm]
+    \node[bx] (beam) {\textbf{400\,GeV proton}\\$(x,y)$: Gauss 0.8\,cm + 5\,cm painting};
+    \node[bx, right=of beam] (vtx) {\textbf{interaction point}\\from the optical depth\\(G4 p inelastic length)};
+    \node[bx, right=of vtx] (py) {\textbf{Pythia 8.223}\\p--p or p--n ($Z/A$)\\SoftQCD:inelastic + $\gamma\gamma\to\mu\mu$, \dots};
+    \node[bx, right=of py] (split) {\textbf{final state}\\$c\tau>10$\,mm stable\\prompt mesons kept for the decay step};
+    \node[bx, below=10.5mm of split] (g4) {\textbf{Geant4 11.2 FTFP\_BERT}\\cascade of every hadron $>10$\,GeV in the FairShip target};
+    \node[gx, left=of g4] (rr) {\textbf{Russian roulette}\\keep with $q(E,p_T)$, weight $1/q$};
+    \node[hx, below left=9mm and -1.5mm of g4] (ll) {\textbf{long-lived decays}\\$\pi$, K, K$_{L,S}$, $\Lambda$, $\Sigma$, $\Xi$\\forced, $w$ = BR$\times P_\text{decay}$};
+    \node[hx, right=of ll] (gm) {\textbf{EM sources}\\$\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$\\boosted, weighted};
+    \node[hx, right=of gm] (pr) {\textbf{prompt decays}\\$\eta\,\omega\,\rho\,\phi\,\eta'$, J/$\psi$, $\tau$\\embedded Pythia 8, $\times n_\text{rep}$};
+    \node[bx, left=of ll] (mu) {\textbf{muon to $z=-0.45$\,cm}\\made with $E>10$\,GeV, Geant4 transport\\weight window per $(p,p_T)$};
+    \node[hx, below=9mm of mu, text width=4cm] (pool) {\textbf{output}: one file per slice,\\$w\times\num{4e13}/N_\text{p}$ = muons per spill};
+    \draw[ar] (beam) -- (vtx); \draw[ar] (vtx) -- (py); \draw[ar] (py) -- (split);
+    \draw[ar] (split) -- node[al, right]{hadrons} (g4); \draw[ar] (rr) -- (g4);
+    \draw[ar] (g4.south) -- ++(0,-3.75mm) -| (ll.north); \draw[ar] (g4.south) -- ++(0,-3.75mm) -| (pr.north); \draw[ar] (g4.south) -- ++(0,-3.75mm) -| (gm.north);
+    \draw[ar] (split.east) -| node[al, pos=0.75, left]{prompt\\mesons} ($(pr.east)+(6mm,0)$) -- (pr.east);
+    \draw[ar] ($(split.east)+(0,-2mm)$) -| ($(pr.east)+(11mm,-12mm)$) |- node[al, pos=0.75, below]{muons of the Pythia event ($\gamma\gamma\to\mu\mu$, Drell--Yan, W/Z)} ($(mu.south)+(13.5mm,-7.5mm)$) -- ($(mu.south)+(13.5mm,0)$);
+    \draw[ar] (ll) -- (mu); \draw[ar] (gm.south) -- ++(0,-3mm) -| ($(mu.south)+(4.5mm,0)$); \draw[ar] (pr.south) -- ++(0,-4.8mm) -| ($(mu.south)+(9mm,0)$);
+    \draw[ar] (mu) -- (pool);
+  \end{tikzpicture}}\par\vspace{3pt}
+  \btf
+  \begin{itemize}
+    \item one row per muon with its weight; forcing and splitting change only the statistics (forced / unforced = 1.003)
+    \item quarkonia (\num{5e10} filtered events), charm and beauty (forced, Pythia 6) enter at the decay step with their own normalisation
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · min.\ bias and quarkonia}{Pythia 8 settings of the first collision}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}\bts
+      \begin{tabular}{@{}ll@{}}
+        \headrule
+        setting & value \\ \rowrule
+        version & Pythia 8.223 (the 2018 FairShip one) \\
+        tune & default (Monash 2013), no retuning \\
+        frame & fixed target: \texttt{Beams:eA = 400}, \texttt{eB = 0} \\
+        processes & \texttt{SoftQCD:inelastic}, \texttt{PhotonCollision:gmgm2mumu} \\
+                  & \texttt{PromptPhoton:all}, \texttt{WeakBosonExchange:all}, \texttt{WeakSingleBoson:all} \\
+        stable & $c\tau>10$\,mm (\texttt{limitTau0}): $\pi$, K, K$_L$, K$_S$, $\Lambda$, \dots{} go to Geant4 \\
+        decays in Pythia & $\eta,\omega,\rho,\phi,\eta'$, J/$\psi$, D, B, $\tau$ (\texttt{Check:event} on) \\
+        seed & unique per slice and per p / n instance \\ \rowrule
+        quarkonia & same settings; only the J/$\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$ of each event kept \\ \headrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.47\textwidth}\btb
+      \textbf{Why 8.223 and not today's 8.316?}
+      \begin{itemize}
+        \item same settings, two versions: 8.316 has $-13$\,\% $\pi^+$ at 100--400\,GeV and $-11$ to $-23$\,\% hadrons at $p_T>1.5$\,GeV
+        \item muons after the target: 8.316\,/\,8.223 = \textbf{0.6} at 200--300\,GeV, \textbf{0.3} at 300--400\,GeV
+        \item the hardest muons (above 200\,GeV) are the ones that cross the muon shield, so the choice matters most there
+        \item 8.223 reproduces the 2018 sample and is the conservative choice; the arbiter is the SHiP muon-flux measurement
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \slidenote{SHiP Coll., Measurement of the muon flux from 400 GeV/c protons interacting in a thick molybdenum/tungsten target, EPJC 80 (2020) 284}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · overview}{From the proton on target to the muons: which generator for which production}
+  \centering
+  \resizebox{\textwidth}{!}{\begin{tikzpicture}
+    \node[bx=2.5cm] (p) at (0,0) {\textbf{400 GeV p on target}\\FairShip beam spot\\interaction point from\\the optical depth\\p or n by $Z/A$};
+    \node[hx=2.6cm] (p8) at (3.6,1.15) {\textbf{Pythia 8.223}\\default tune (Monash)\\\texttt{SoftQCD:inelastic}\\+ $\gamma\gamma\to\mu\mu$, prompt $\gamma$, W/Z};
+    \node[hx=2.6cm] (p6) at (3.6,-1.9) {\textbf{Pythia 6.4.28}\\tune PoorE791\\min.\ bias first collision};
+    \node[bx=2.9cm] (mbk) at (7.5,2.1) {keep every hadron with $c\tau>10$\,mm;\\prompt $\eta,\omega,\rho,\phi$ decayed\\by Pythia (split 10)};
+    \node[bx=2.9cm] (onk) at (7.5,0.2) {keep \textbf{only} J/$\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$\\(filter), decays split 20};
+    \node[bx=2.9cm] (hfc) at (7.5,-1.9) {\textbf{Geant4 cascade}\\record every inelastic\\interaction above 34\,GeV};
+    \node[bx=2.9cm] (mbg) at (11.4,2.1) {\textbf{Geant4 FTFP\_BERT cascade}\\forced $\pi$, K, hyperon decays,\\$\gamma\to\mu\mu$, Russian roulette};
+    \node[bx=2.9cm] (hff) at (11.4,-1.9) {one forced $c\bar c$ / $b\bar b$ per interaction\\(Pythia 6, MSEL 4 / 5)\\weight $\chi$, decays by Pythia 8.223 (split 10)};
+    \node[bx=2.6cm] (mu) at (15.1,0.1) {\textbf{muons} made with $E>10$\,GeV\\transported by Geant4\\to the target exit};
+    \node[gx=2.6cm] (nrm) at (18.4,0.1) {each production normalised to its own protons\\$\to$ \textbf{one sample}, per spill of \num{4e13} protons};
+    \draw[ar] (p.east) -- ++(0.25,0) |- (p8.west);
+    \draw[ar] (p.east) -- ++(0.25,0) |- (p6.west);
+    \draw[ar] (p8.east) -- ++(0.3,0) |- node[al, pos=0.75, above]{min.\ bias} (mbk.west);
+    \draw[ar] (p8.east) -- ++(0.3,0) |- node[al, pos=0.82, above]{quarkonia} (onk.west);
+    \draw[ar] (p6.east) -- node[al, above]{charm / beauty} (hfc.west);
+    \draw[ar] (mbk) -- (mbg); \draw[ar] (hfc) -- (hff);
+    \draw[ar] (mbg.east) -| (mu.north);
+    \draw[ar] (onk.east) -- node[al, above, pos=0.45]{no cascade} (onk.east -| mu.west);
+    \draw[ar] (hff.east) -| (mu.south);
+    \draw[ar] (mu) -- (nrm);
+  \end{tikzpicture}}\par\vspace{5pt}
+  \btf
+  \begin{itemize}
+    \item min.\ bias and quarkonia start from the same Pythia 8 settings (previous slide); charm and beauty from the FairShip Pythia 6 cascade (slides after)
+    \item side-by-side table of all settings in the backup
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · charm and beauty}{The charm / beauty cascade, step by step}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\begin{tikzpicture}[node distance=7.8mm and 10.2mm]
+    \node[bx] (p6) {\textbf{Pythia 6.4.28}\\min.\ bias first collision\\p or n target ($f_p=0.40$)};
+    \node[bx, right=of p6] (g4) {\textbf{Geant4 cascade}\\in the FairShip target};
+    \node[bx, right=of g4] (rec) {\textbf{record every inelastic}\\p, n, $\pi^\pm$, K$^\pm$, K$_{L,S}$, $\bar p$, $\bar n$\\above 34\,GeV};
+    \node[hx, right=of rec] (cc) {\textbf{one forced $c\bar c$ / $b\bar b$}\\Pythia 6, MSEL 4 / 5\\PoorE791 tune, rotated to the projectile};
+    \node[gx, below=9mm of rec] (chi) {\textbf{$\chi$ tables}\\$\sigma_{c\bar c}/\sigma_\text{tot}$ per projectile\\and momentum (12 points)};
+    \node[bx, below=9mm of cc] (w) {\textbf{weight per proton}\\$\chi_{cc}\times1.2\times\chi(\text{proj},p)/\chi(p,400)$};
+    \node[bx, below=9mm of w] (had) {\textbf{charm / beauty hadrons}\\undecayed, $p>1$\,GeV (files \texttt{charmc\_had})};
+    \node[hx, left=of had] (dec) {\textbf{Pythia 8.223 decays}\\in tailtransport (complete mode)\\\texttt{Check:event} on};
+    \node[bx, left=of dec] (mu) {\textbf{muons} ($E>10$\,GeV) to the target exit\\\textbf{neutrinos} ($E>1$\,GeV), Nov-9};
+    \draw[ar] (p6) -- (g4); \draw[ar] (g4) -- (rec); \draw[ar] (rec) -- (cc); \draw[ar] (cc) -- (w);
+    \draw[ar] (chi) -- (w); \draw[ar] (w) -- (had); \draw[ar] (had) -- (dec); \draw[ar] (dec) -- (mu);
+    \draw[ar] (p6.south) |- node[al, pos=0.25, left]{first\\collision} (chi.west);
+  \end{tikzpicture}}\par\vspace{4pt}
+  \btf
+  \begin{itemize}
+    \item every proton makes charm (forced): the weight carries the probability, so 3\,000 slices $\times$ \num{1e4} protons give \num{1.5e7} charm hadrons
+    \item two bugs fixed before the final sample: Pythia 6 seed overflow ($>9\cdot10^8$) and broken Pythia 8.223 B decays ($3\cdot10^{-7}$, now rejected and redone)
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · charm and beauty}{Charm and beauty: the Pythia 6 settings}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}\bts
+      \begin{tabular}{@{}ll@{}}
+        \headrule
+        step & setting (as FairShip \texttt{makeCascade.py}) \\ \rowrule
+        first collision & Pythia 6 min.\ bias; p fraction $f_p=Z/A=0.40$ (W) \\
+        cascade & Geant4: every inelastic interaction of p, n, $\pi$, K, K$_{L,S}$ $>34$\,GeV recorded \\
+        per interaction & one forced $c\bar c$ (\texttt{MSEL=4}) or $b\bar b$ (\texttt{MSEL=5}) event \\
+        weight & $\chi(\text{proj},p)/\chi(p,400)\times\chi_{cc}$, \quad $\chi=\sigma_{c\bar c}/\sigma_\text{tot}$ \\
+        $\chi_{cc}$, $\chi_{bb}$ & \num{1.7e-3}, \num{1.6e-7} (Mo) $\times\,(184/98)^{0.29}=1.200$ for W \\ \rowrule
+        \multicolumn{2}{@{}l}{\textbf{Pythia 6.4.28 tune ``PoorE791''}} \\ \rowrule
+        \texttt{PARP(2)=2} & lowest $\sqrt{s}$ accepted: 2\,GeV (soft cascade projectiles) \\
+        \texttt{PARP(91)=1.6} & primordial $k_T$ width 1.6\,GeV (default 2.0) \\
+        \texttt{MSTP(82)=1} & multiple interactions with an abrupt $p_{T,\min}$ cut-off \\
+        \texttt{PARP(89)=1000} & reference energy of the $p_{T,\min}$ scaling: 1\,TeV \\
+        decays & hadrons kept undecayed, then decayed by Pythia 8.223 in Geant4 \\ \headrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth]{charm_src.pdf}\par\btb
+      \begin{itemize}
+        \item 40\,\% of the charm hadrons above 10\,GeV come from secondary interactions of the cascade (\num{2.45e-3} of \num{6.15e-3} per proton)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \slidenote{FairShip macro/makeCascade.py, python/heavyFlavourScaling.py; SHiP charm cascade: H.\,Dijkstra, T.\,Ruf, CERN-SHiP-NOTE-2015-009}
+\end{btframe}
+
+\begin{btframe}{2 · Settings · charm and beauty}{Charm hadrons per proton}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \headline{\num{6.1e-3}}{/ proton}{charm hadrons with $E>10$\,GeV per proton on target, cascade included}
+      \headline{\num{5.3e-7}}{/ proton}{beauty hadrons with $E>10$\,GeV per proton}
+      \btb
+      \begin{itemize}
+        \item D$^0$ 63\,\%, D$^\pm$ 20\,\%, D$_s$ 11\,\%, $\Lambda_c$ 5\,\% (particles + antiparticles)
+        \item muons from charm: \num{7.2e9} / spill, 15\,\% of the source (2018: 20\,\%)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{charm_species.pdf}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+% ================================================================ 3
+\section{Geant4 propagation}
+\outlineframe{3}
+
+\begin{btframe}{3 · Geant4 propagation · cascade}{Geant4 cascade and every muon source}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \includegraphics[width=\textwidth]{pzpt.pdf}
+    \end{column}
+    \begin{column}{0.5\textwidth}\btb
+      \begin{itemize}
+        \item Geant4 11.2, \textbf{FTFP\_BERT}: every hadron of the Pythia event above 10\,GeV cascades through the target (re-interactions, leading-particle regeneration)
+        \item \textbf{long-lived} $\pi$, K, K$_L$, hyperons: forced into their muon channels at every step, weight = BR $\times$ decay probability, Geant4 kinematics
+        \item \textbf{prompt} $\eta,\omega,\rho,\phi,\eta'$, J/$\psi$, D, B, $\tau$ made anywhere in the cascade: decayed by an embedded Pythia 8
+        \item $\gamma\to\mu\mu$ and $e^+e^-\to\mu\mu$ included and boosted; the Pythia event's own muons kept
+        \item map: every stored muon, no cut; dashed line $p_z=10$\,GeV. Muons are made with $E>10$\,GeV; 45\,\% lose energy in the target and leave below 10\,GeV; full range: $p_z$ 0.004--387\,GeV, $p_T$ up to 45\,GeV
+        \item Geant4 has no semileptonic muon channels for K$_S$, $\Lambda$, $\Sigma^-$, $\Xi$ (BR \num{1.6e-4}--\num{4.6e-4}): added
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+\begin{btframe}{3 · Geant4 propagation · importance sampling}{CPU where the rare muons are}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{mathbox}{5.6pt}
+        Russian roulette on every particle (Pythia event and cascade), weight $1/q$:
+        \[ q=\min\Bigl(1,\ \max\bigl(q_\text{min},(E/E_1)^N\bigr)\,\max\bigl(1,(p_T/p_{T0})^2\bigr)\Bigr) \]
+        $q_\text{min}=0.007$, $E_1=150$\,GeV, $N=3$, $p_{T0}=0.5$\,GeV
+      \end{mathbox}
+      \vspace{3pt}\btb
+      \begin{itemize}
+        \item soft particles mostly dropped, hard or high-$p_T$ ones always followed: 8$\times$ cheaper per proton
+        \item each muon-giving decay repeated $n_\text{rep}=10$ times (20 for quarkonia), weight $1/n_\text{rep}$
+        \item weight window per $(p,p_T)$ cell ($F=0.1$): 19.6 $\to$ 0.58 rows per collision, $n_\text{eff}$ kept at 99.9\,\%
+        \item all unbiased: roulette vs none $0.995\pm0.009$, splitting $1.010\pm0.008$ (min.\ bias), $0.998\pm0.015$ (onia)
+        \item copies of one decay share the parent (same vertex and momentum): rates are unbiased, but they are correlated, so the real statistics are below $n_\text{eff}$ and errors must be summed per parent
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\textwidth]{neff.pdf}\par\vspace{2pt}
+      \btf Above 250\,GeV: \num{2.0e7} rows and $n_\text{eff}\approx\num{1.3e6}$ in the whole sample, for \num{3.8e6} real muons per spill.
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+
+% ================================================================ 4
+\section{Products and multiplicity}
+\outlineframe{4}
+
+\begin{btframe}{4 · Products · parents}{Where the muons come from}
+  \centering
+  \includegraphics[width=0.49\textwidth]{parents.pdf}\hfill\includegraphics[width=0.49\textwidth]{gen.pdf}
+  \btb
+  \begin{itemize}
+    \item all muons: $\pi$ 43\,\%, $\eta\,\omega\,\rho\,\phi\,\eta'$ 25\,\%, charm 15\,\%, K 13\,\%, $\gamma\to\mu\mu$ 3.6\,\%; above 25\,GeV the vector-meson (Dalitz + $\mu\mu$) muons lead with 38\,\%
+    \item 56\,\% from decays in flight of long-lived hadrons, 32\,\% from prompt decays of the Pythia event, 7\,\% from prompt decays deep in the cascade, 3.6\,\% from $\gamma\to\mu\mu$, 0.85\,\% from $\phi\to\mu\mu$
+    \item multiplicity: $\num{1.17e-3}$ muons made with $E>10$\,GeV per proton on target (55\,\% still above 10\,GeV at the target exit), stored as $\sim$0.6 weighted rows per collision
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{4 · Products · spectra}{Momentum spectra per component}
+  \centering
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth]{spectra.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}\footnotesize
+        \item $p>10$\,GeV (\num{2.56e10} of \num{4.69e10} / spill): min.\ bias 82\,\%, 98\,\% above 200\,GeV; charm drops from 18\,\% to 0.3\,\% above 200\,GeV
+        \item below, $p_z$ vs $p_T$ with no cut (2\,GeV $p_T$ bins): min.\ bias dominates almost everywhere
+        \item quarkonia take over at $p_T$ 2--6\,GeV, $p_z>5$\,GeV (0.4\,\% of the total, hardest $p_T$: J/$\psi\to\mu\mu$); charm only at $p_z$ 10--45\,GeV, $p_T$ 2--4\,GeV; beauty nowhere
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \includegraphics[width=\textwidth]{pzpt_comp.pdf}
+\end{btframe}
+
+
+% ================================================================ 5
+\section{Validation and comparison}
+\outlineframe{5}
+
+
+\begin{btframe}{5 · Validation · same 2026 target}{Nov-4 vs FairShip Mbias2026 on the same target}
+  \centering
+  \includegraphics[width=0.92\textwidth]{fs2026_vs_nov4_prod.pdf}
+  \btf
+  \begin{itemize}
+    \item FairShip Mbias2026 \texttt{ecut1GeV\_dimuonboost1\_2609} (no dimuon boost, so weight 1 is exact): \num{9.76e8} p.o.t., checked from the event ids (0.999); comparison of the \textbf{MCTracks}: every muon track made before the Nov-4 recording plane, with its momentum at creation; Nov-4 min.\ bias + quarkonia at production momentum
+    \item total \textbf{1.07--1.09} from 10 to 300\,GeV (FairShip also counts muons that stop inside the target); same labelling on both sides: $\pi$ decay 1.05, K decay 1.03, $\eta\,\omega\,\rho\,\phi\,\eta'$ from the p-p collision 0.97, $\gamma\to\mu\mu$ 1.11, quarkonia 0.91
+    \item muons from mesons decaying \textbf{inside a cascade interaction} (FairShip stores the projectile as mother, Nov-4 the meson): $\times$1.86, rising from 1.5 at 10\,GeV to 3.6 above 200\,GeV; 13\,\% of the FairShip flux at 25--100\,GeV, open
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{5 · Validation · same 2026 target}{Transverse momentum and parents vs FairShip 2026}
+  \centering
+  \includegraphics[width=0.92\textwidth]{fs2026_pt_grp.pdf}
+  \btf
+  \begin{itemize}
+    \item MCTracks, $p>25$\,GeV, charm left out; same labelling on both sides: a muon made inside a Geant4 interaction (decaying meson not stored) is put in ``inside cascade interactions'', not under the projectile ($\pi$, K, p, n, hyperon) as FairShip records it
+    \item FairShip $p_T$ is at creation, Nov-4 $p_T$ at the target exit (the pool keeps only $|p|$ at production): multiple scattering in the W (up to $\sim$0.3\,GeV) moves Nov-4 muons out of the first bins, hence FairShip $\times$2 below 0.2\,GeV and 0.7 around 1\,GeV
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{5 · Comparison · what changed since 2018}{Nov-4 vs the 2018 FairShip sample (506\,M muons): not like for like}
+  \centering
+  \includegraphics[width=0.92\textwidth]{cmp_p.pdf}
+  \btf
+  \begin{itemize}
+    \item all components \textbf{1.06} at $p>25$\,GeV: min.\ bias 1.08 (1.05--1.19 per bin), quarkonia 1.01, charm 0.99, beauty 0.98
+    \item not like for like: the new target gives fewer $\pi$/K decays ($\times0.87$) and the 2018 weighting dropped the Dalitz muons (ours $\times1.29$); with the 2018 target, software and weighting our chain gives \textbf{1.016}
+    \item differences: 2018 weighting dropped the $\eta$/$\omega$ Dalitz muons ($\sim$22\,\% of the flux, low $p_T$); 2018 target 13 Mo + 4 W (61\,cm W) vs 144\,cm W now; Geant4 10.1 QGSP\_BERT\_HP\_PEN vs 11.2 FTFP\_BERT
+  \end{itemize}
+\end{btframe}
+
+% ================================================================ 6
+\section{Neutrinos (Nov-9)}
+\outlineframe{6}
+
+\begin{btframe}{6 · Neutrinos · production}{Two neutrino productions for the 2026 target}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\begin{tikzpicture}[node distance=6.75mm and 9mm]
+    \node[gt] at (-0.3,0.825) {Zurich, Nov-9 (S.\,R.~Qasim): the Nov-4 code in neutrino mode};
+    \node[bx] (a1) at (1.65,0) {\textbf{Pythia 8.223}\\FairShip beam + target};
+    \node[bx, right=of a1] (a2) {\textbf{Geant4 11.2 FTFP\_BERT}\\hadrons followed $>1.1$\,GeV\\(10\,GeV for muons)};
+    \node[bx, right=of a2] (a3) {\textbf{three parts}\\min.\ bias $10^7$ p (hf = 0)\\charm $10^7$ p, beauty $10^7$ p};
+    \node[hx, right=of a3] (a4) {\textbf{every $\nu$} $E\geq1$\,GeV, $\theta\leq0.3$\\at its production point};
+    \node[bx, below=4.5mm of a4] (a5) {\textbf{stores} at 30.6 / 82\,m\\$\to$ GENIE 3.06 G18\_02a};
+    \draw[ar] (a1) -- (a2); \draw[ar] (a2) -- (a3); \draw[ar] (a3) -- (a4); \draw[ar] (a4) -- (a5);
+    \node[gt] at (-0.3,-2.175) {FairShip, GSimple 2026 (A.\,Iuliano): Mbias2026 final target + Cascade2026P8};
+    \node[gx] (b1) at (1.65,-3) {\textbf{FairShip Mbias2026}\\Pythia 8 + Geant4\\final target};
+    \node[gx, right=of b1] (b2) {\textbf{Cascade2026P8}\\charm cascade, normalised\\to the same p.o.t.};
+    \node[gx, right=of b2] (b3) {\textbf{merged, shuffled}\\$\num{1.46e9}$ p.o.t.\\$w$ = 1 (Mbias), 1.6--1.7 (cascade)};
+    \node[gx, right=of b3] (b4) {\textbf{GSimple flux window}\\$z_\text{FS}=4.347$\,m, $E>0.5$\,GeV\\\num{1.6e7} $\nu$};
+    \node[bx, below=4.5mm of b4] (b5) {shifted to the common frame\\($z_\text{FS}-2.14$\,m), straight lines};
+    \draw[ar] (b1) -- (b2); \draw[ar] (b2) -- (b3); \draw[ar] (b3) -- (b4); \draw[ar] (b4) -- (b5);
+    \draw[ar, color=orange, dashed] (a5.south) -- node[al, right]{compared:\\$E>1$\,GeV, $\theta<0.3$} (b4.north);
+  \end{tikzpicture}}\par\vspace{3pt}
+  \btf
+  \begin{itemize}
+    \item Zurich per spill: $\nu_\mu$ \num{2.2e11}, $\bar\nu_\mu$ \num{1.6e11}, $\nu_e$ \num{2.2e10}, $\bar\nu_e$ \num{2.1e10}, $\nu_\tau$ + $\bar\nu_\tau$ \num{3.1e9} ($E>1$\,GeV, $\theta<0.3$)
+    \item weight per spill $= w_\text{decay}\times\num{4e13}/(N_\text{p}\,n_\text{rep})$: one row $\approx\num{4e6}$ real neutrinos
+  \end{itemize}
+  \slidenote{FairShip flux: /eos/experiment/ship/user/aiuliano/inputs\_gevgen\_fnal/flux\_gsimple\_2026\_10\_22\_finaltargetproduction}
+\end{btframe}
+
+\begin{btframe}{6 · Neutrinos · comparison}{Zurich Nov-9 vs FairShip GSimple 2026}
+  \centering
+  \includegraphics[width=0.92\textwidth]{nu_cmp.pdf}
+  \btf
+  \begin{itemize}
+    \item $\nu_\mu$, $\bar\nu_\mu$ agree to \textbf{1--2\,\%} overall (1.01 / 1.02 inside $\pm$0.5\,m $\times$ $\pm$1.35\,m at 31\,m); GSimple is higher for $\bar\nu_\mu$ above 50\,GeV
+    \item $\nu_e$, $\bar\nu_e$: GSimple 0.78 / 0.76, low at low $E$ and higher above 50\,GeV; $\nu_\tau$: GSimple \textbf{0.52} at every energy
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{6 · Neutrinos · components}{Where the two productions differ}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}\bts
+      \begin{tabular}{@{}lrrrrrr@{}}
+        \headrule
+        & \multicolumn{3}{c}{min.\ bias (GSimple $w=1$)} & \multicolumn{3}{c}{charm / cascade} \\
+        flavour & GSimple & Zurich & ratio & GSimple & Zurich & ratio \\ \rowrule
+        $\nu_\mu$ & \num{2.08e11} & \num{2.10e11} & 0.99 & \num{8.0e9} & \num{1.02e10} & 0.79 \\
+        $\bar\nu_\mu$ & \num{1.48e11} & \num{1.47e11} & 1.01 & \num{9.1e9} & \num{1.09e10} & 0.83 \\
+        $\nu_e$ & \num{9.3e9} & \num{1.20e10} & 0.78 & \num{8.0e9} & \num{1.02e10} & 0.79 \\
+        $\bar\nu_e$ & \num{7.0e9} & \num{1.02e10} & 0.69 & \num{9.1e9} & \num{1.10e10} & 0.83 \\
+        $\nu_\tau$ & -- & -- & -- & \num{8.1e8} & \num{1.56e9} & 0.52 \\
+        $\bar\nu_\tau$ & -- & -- & -- & \num{8.0e8} & \num{1.58e9} & 0.51 \\ \headrule
+      \end{tabular}\par\vspace{2pt}{\color{muted}per spill of \num{4e13} p.o.t., $E>1$\,GeV, $\theta<0.3$\,rad, all directions}
+    \end{column}
+    \begin{column}{0.41\textwidth}\btb
+      \begin{itemize}
+        \item min.\ bias $\nu_\mu$: same within 1\,\% $\Rightarrow$ $\pi$/K production and decay agree
+        \item min.\ bias $\nu_e$ ($K_{e3}$, K$_L$) 22--31\,\% lower in GSimple
+        \item charm $\sim$20\,\% lower in GSimple ($\sigma_{c\bar c}$ or cascade factor) and $\nu_\tau/\nu_\mu$ in charm 0.10 vs 0.15 (D$_s$ fraction or D$_s\to\tau\nu$ BR)
+        \item both are a factor 2--2.7 above the 2018 flux used before (only $\nu$ with a stored sister muon, $p>10$\,GeV, no $\nu_e$)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+\begin{btframe}{Summary}{The Nov-4 fast simulation: pros, cons and open points}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{mathbox}[green]{5pt}
+        \textbf{Pros}
+        \begin{itemize}
+          \item \textbf{fast}: 7--10\,ms of one core per min.\ bias proton (Russian roulette: 8$\times$ less); whole production \num{1.05e4} core-hours = 11\,h on 95 Eiger nodes (one core: 1.2 years); analog Geant4 with the same statistics above 250\,GeV needs \num{2.2e13} p.o.t., $\gtrsim\num{4e8}$ core-hours
+          \item \textbf{statistics where they matter}: rare hard, small-angle muons, $\times$330 the 2018 sample above 250\,GeV
+          \item \textbf{unbiased, checked}: forced / unforced 1.003, roulette 0.995, splitting 1.010 / 0.998
+          \item \textbf{full physics}: Geant4 cascade in the real FairShip target, every source incl.\ Dalitz, $\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$
+          \item \textbf{validated}: FairShip 2026, same target: total 1.09; 2018 rebuilt: 1.016
+          \item \textbf{extendable}: slices just add; same code for the Nov-9 neutrinos and the MS7 DIS parents
+        \end{itemize}
+      \end{mathbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{mathbox}[red]{5pt}
+        \textbf{Cons}
+        \begin{itemize}
+          \item \textbf{weighted, correlated rows}: copies of one decay share the parent; $n_\text{eff}\approx\num{3e8}$ for \num{2.62e9} rows, errors summed per parent
+          \item \textbf{muons only}: soft particles mostly dropped, muons made with $E>10$\,GeV, one recording plane (target exit); no hadrons, $\gamma$, $e$, n
+          \item \textbf{no production direction}: only $|p|$ at production, $p_T$ known only at the exit
+          \item \textbf{older generators}: Pythia 8.223 (2018) for min.\ bias, Pythia 6 PoorE791 for charm / beauty; FairShip now Pythia $\geq$\,8.318 and a Pythia 8 charm cascade
+          \item \textbf{own code} (\texttt{tailtransport}) outside FairShip: every change needs its own validation
+        \end{itemize}
+      \end{mathbox}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{mathbox}[cern]{5pt}
+    \textbf{Open points}
+    \begin{itemize}
+      \item muons from mesons decaying inside cascade interactions: FairShip $\times$1.86 (1.5 at 10\,GeV to 3.6 above 200\,GeV), 13\,\% of its flux at 25--100\,GeV
+      \item Pythia 8.223 vs 8.316 above 200\,GeV (factor 0.3--0.6): compare with the SHiP muon-flux measurement
+      \item charm normalisation and D$_s$ fraction: Zurich vs Cascade2026P8 (factor 2 in $\nu_\tau$); quarkonia and charm at $p_T>1.5$\,GeV have thin statistics
+      \item the merged sample has no parent / event ID: per-parent errors and real $\mu^+\mu^-$ pairs need the raw files, on CSCS scratch only (purge $\sim$4 Dec)
+    \end{itemize}
+  \end{mathbox}
+\end{btframe}
+
+% ================================================================ backup
+\begin{btframe}{Backup · settings}{The four productions side by side}
+  \centering\btb
+  \renewcommand{\arraystretch}{1.3}
+  \resizebox{\textwidth}{!}{\begin{tabular}{@{}*{5}{>{\raggedright\arraybackslash}p{2.6cm}}@{}}
+    \headrule
+    & \textbf{min.\ bias} & \textbf{quarkonia} & \textbf{charm} & \textbf{beauty} \\ \rowrule
+    first collision & Pythia 8.223, \texttt{SoftQCD:inelastic} + $\gamma\gamma\to\mu\mu$, prompt $\gamma$, W/Z & same as min.\ bias & Pythia 6.4.28 min.\ bias & same as charm \\
+    tune & default (Monash 2013) & default (Monash 2013) & PoorE791 & PoorE791 \\
+    what is kept & every hadron with $c\tau>10$\,mm (to Geant4); prompt decays by Pythia & only J/$\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$ (filter) & one forced $c\bar c$ (\texttt{MSEL=4}) per cascade interaction $>34$\,GeV & one forced $b\bar b$ (\texttt{MSEL=5}) per interaction \\
+    Geant4 cascade & full FTFP\_BERT, forced $\pi$/K/hyperon decays & no (Pythia only) & to find the interactions; hadrons decayed by Pythia 8.223 & as charm \\
+    weight per row & $1/N_p$ & $1/N_\text{events}$ & $\chi_{cc}\cdot1.2\cdot\chi(\text{proj},p)/\chi(p,400)$ & same with $\chi_{bb}$ \\
+    decay splitting & 10 & 20 & 10 & 10 \\
+    Russian roulette & yes (cascade) & -- & -- & -- \\
+    sample & $6000\times\num{5e5}$ = \num{3e9}\,p & $2500\times\num{2e7}$ = \num{5e10} events & $3000\times\num{1e4}$ = \num{3e7}\,p ($\approx\num{3e10}$ equiv.) & $400\times\num{2.5e4}$ = \num{1e7}\,p ($\approx\num{7e13}$ equiv.) \\
+    muons / spill & \num{3.95e10} (84\,\%) & \num{1.9e8} (0.4\,\%) & \num{7.2e9} (15\,\%) & \num{2.4e6} \\
+    / 2018, $p>25$\,GeV & 1.08 & 1.01 & 0.99 & 0.98 \\ \headrule
+  \end{tabular}}
+\end{btframe}
+
+\begin{btframe}{Backup · validation}{Forced = unforced}
+  \begin{columns}[T]
+    \begin{column}{0.38\textwidth}
+      \headline{\num{1.003}}{}{forced / unforced (analog Geant4) muons per proton, full events, $p>20$\,GeV}
+      \btb
+      \begin{itemize}
+        \item same code, same channel list: forcing changes only the statistics
+        \item 27 particle guns, \num{2e7} unforced vs \num{2e5} forced each: all within $2\sigma$, $\chi^2/\text{ndf}\approx1$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.58\textwidth}\bts
+      \begin{tabular}{@{}lrr@{}}
+        \headrule
+        check & result & stat. \\ \rowrule
+        unforced, \num{1e8} p.o.t.: $\mu$ / p.o.t.\ ($p>20$\,GeV) & \num{3.930e-4} & $\pm0.5$\,\% \\
+        forced, \num{4e6} p.o.t. & \num{3.944e-4} & $\pm0.2$\,\% \\
+        long-lived / prompt / $\gamma\to\mu\mu$ & 1.003 / 1.01 / 0.95 & $\pm0.02$ ($\gamma$) \\ \rowrule
+        Russian roulette vs none (same slices) & 0.995 & $\pm0.009$ \\
+        decay splitting: min.\ bias / onia & 1.010 / 0.998 & $\pm0.008$ / $0.015$ \\
+        muon weight window & 1.000 & \\ \rowrule
+        2018 software rebuilt (G4 10.1.p03 + P8 8.223), 2018 weighting & 1.016 & bins 0.99--1.03 \\
+        Nov-4 smoke test vs farm validation: MB / onia / c / b & 0.99 / 1.06 / 0.997 / 1.001 & \\
+        FairShip target / ECN3 Mo+W (flux, $p_\text{prod}>25$\,GeV) & 0.868 & $\pi$ 0.74, K 0.68 \\ \headrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+\begin{btframe}{Backup · potential}{Why this method: CPU time and sample size}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\textwidth]{equiv_pot.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \headline{$\times$330}{}{statistics above 250\,GeV vs the 2018 FairShip sample: \num{2.2e13} analog-equivalent p.o.t.\ from \num{3e9} simulated protons}
+      \bts
+      \begin{tabular}{@{}lr@{}}
+        \headrule
+        whole production (Eiger, 128 cores / node) & $\sim$102 node-h, $\sim$11\,h wall \\
+        cost per min.\ bias proton (roulette) & 8$\times$ less \\
+        stored rows per collision (weight window) & 19.6 $\to$ 0.58, $n_\text{eff}$ 99.9\,\% \\
+        quarkonia $n_\text{eff}$ (decay splitting 20) & $\times$20 \\
+        analog-equivalent p.o.t., $p>100$ / $>250$\,GeV & \num{3.1e12} / \num{2.2e13} \\
+        2018 FairShip sample & \num{6.6e10} p.o.t. \\
+        sample & \num{2.62e9} rows, 145\,GB \\ \headrule
+      \end{tabular}\par\vspace{3pt}\btb
+      \begin{itemize}
+        \item the statistics go to the rare hard, small-angle muons, not to the abundant soft muons
+        \item extendable: new slices just add; the same code made the Nov-9 neutrinos and the MS7 DIS parents
+        \item small independent slices: the production scales with the number of nodes (\num{11900} jobs ran in parallel)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{btframe}
+
+\begin{btframe}{Backup · 2018 comparison}{Transverse momentum and parents vs 2018}
+  \centering
+  \includegraphics[width=0.92\textwidth]{cmp_pt_grp.pdf}
+  \btf
+  \begin{itemize}
+    \item by parent: $\pi$ 0.73 and K 0.68 (144\,cm W instead of 61\,cm: fewer decays before absorption), $\eta\,\omega\,\rho\,\phi\,\eta'$ $\times$2.76 (Dalitz muons dropped by the 2018 weighting), $\gamma\to\mu\mu$ 0.99, quarkonia 1.01, charm 0.99
+    \item excess at low $p_T$ = the Dalitz muons; Nov-4 $p_T$ is taken at the target exit, 2018 at production; ``other'' 0.05: in 2018 a resonance decayed inside Geant4's models keeps the hadron as mother
+  \end{itemize}
+\end{btframe}
+
+\begin{btframe}{Backup · method}{Nov-4 vs FairShip 2026: main differences}
+  \centering\btb\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\raggedright}p{0.16\textwidth}>{\raggedright}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}@{}}
+    \headrule
+    & \textbf{Nov-4} & \textbf{FairShip Mbias2026 / master} \\ \rowrule
+    target & FairShip 2026 (19 W plates, 144\,cm W) & same \\
+    first collision & Pythia 8.223, Monash, \texttt{SoftQCD:inelastic} + $\gamma\gamma\to\mu\mu$, prompt $\gamma$, W/Z & Pythia 8 ($\geq$\,8.318 in master; 26.09 version not stored), Monash (FTFT optional), same processes \\
+    stable in Pythia & $c\tau>10$\,mm & $c\tau>1$\,mm \\
+    cascade & Geant4 11.2 FTFP\_BERT, hadrons $>10$\,GeV, Russian roulette & Geant4 $\geq$\,11.3 FTFP\_BERT\_HP\_EMZ, analog, all particles above the energy cut (1\,GeV) \\
+    muon-giving decays & forced at every step, split 10 (20 onia), weight BR$\times P_\text{decay}$ & analog Geant4 decays (per-step $\pi$/K splitting optional in master) \\
+    meson decaying inside a G4 interaction & muon labelled with that meson & muon labelled with the projectile; $\times$1.86 vs Nov-4, open \\
+    dimuon boost & $\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$ boosted, weight per muon & dimuon BR $\times$100, weight per event not stored $\to$ no-boost sample used \\
+    charm / beauty & Pythia 6.4.28 PoorE791 cascade (\texttt{makeCascade.py}), decays Pythia 8.223 & Pythia 8 cascade (\texttt{makeCascadePythia8.py}, hadron--nucleus model) \\
+    output & one weighted row per muon at the target exit, $|p|$ at production & full MCTrack tree (creation vertex and momentum), sensitive planes (26.09 post-target plane flagged) \\
+    statistics & \num{3e9} min.\ bias protons, weighted & \num{9.76e8} p.o.t.\ (no-boost sample), weight 1 \\ \rowrule
+    result ($p>25$\,GeV) & \multicolumn{2}{@{}l@{}}{FairShip / Nov-4: total 1.09; $\pi$ 1.05, K 1.03, prompt $\eta\,\omega\,\rho\,\phi\,\eta'$ 0.97, $\gamma\to\mu\mu$ 1.11, quarkonia 0.91} \\ \headrule
+  \end{tabular}
+\end{btframe}
+
+\end{document}

@@ -1,0 +1,13 @@
+*.bak*
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+__pycache__/
+log_*.txt
+pzpt_comp.log
