@@ -80,3 +80,4 @@ optimisation) and the Nov-9 neutrino production were made, with comparisons. 28 
 - 2026-12-03: slide 23 left panel = pT AT PRODUCTION on both sides (Nov-4 from the 3 Nov farm validation run, pcx/pcy; ~/work_dir/Nov4_Target_Production/pt_production/nov4val_pt.npz), pool exit pT dashed; ratio with error bars; bullets updated. Backup main.tex.bak_ptprod.
 - 2026-12-04: internal note `note/Nov4_target_production_note.tex` (SHiP-INT layout as the Muon Shield note, 26 pages): everything in the deck plus the reproduction details (settings checked in the source, seeds, Slurm job ids, bugs, pool format, comparison methods, commands, script per figure). See note/README.md.
 - 2026-12-04: note: annual-report facility figure + TikZ sketch in the introduction; Zurich_Target_Production repo quoted in the authorship.
+- 2026-12-04: note: general itemize reverted, lists kept only in 2.1/2.2 (see note/README.md).
