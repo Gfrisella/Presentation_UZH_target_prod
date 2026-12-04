@@ -23,6 +23,8 @@
 \usepackage{enumitem}
 \usepackage[separate-uncertainty,exponent-product=\cdot]{siunitx}
 \usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,decorations.pathmorphing,positioning,calc}
 \usepackage{hyperref}
 \usepackage[all]{hypcap}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black}
@@ -70,6 +72,8 @@ Guglielmo~Frisella$^{1,2}$, Shah~Rukh~Qasim$^{1}$
 {\it\footnotesize
 $^1$University of Zürich, Zürich, Switzerland\\
 $^2$CERN, Geneva, Switzerland\\}
+\medskip
+{\footnotesize Code and documentation: \href{https://github.com/Gfrisella/Zurich_Target_Production}{\texttt{github.com/Gfrisella/Zurich\_Target\_Production}}}
 \end{center}
 
 \vspace{\fill}
@@ -111,11 +115,81 @@ almost all of its CPU time on soft particles, so it gives few muons where they m
 The Nov-4 production was made to fill this region. It is a full simulation (Pythia + Geant4 in the real 2026 target), but
 it is weighted: decays that can give a muon are forced and repeated, soft secondaries are thinned, and the rare sources
 (quarkonia, charm, beauty) are simulated in their own samples. Each stored muon carries a weight equal to the number of real
-muons per spill it stands for. This note collects what was presented in the deck ``The Nov-4 muon
+muons per spill it stands for. Figure~\ref{fig:ar} shows where the target sits in the facility and Fig.~\ref{fig:sketch} what is simulated. This note collects what was presented in the deck ``The Nov-4 muon
 source''~\cite{deck}, with the details needed to rerun the production and the comparisons. Sections~\ref{sec:chain}--\ref{sec:pool} describe the
 production, Section~\ref{sec:products} the products, Section~\ref{sec:valid} the validation and the comparisons with \fair,
 Section~\ref{sec:nu} the neutrino production made with the same code, and Section~\ref{sec:summary} the strengths,
 limitations and open points. Appendix~\ref{app:repro} gives the reproduction recipe.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\linewidth]{AR2026_fig2_BDF_SHiP_integration.png}
+\caption{The BDF target complex and SHiP in TCC8 and ECN3 (from the BDF/SHiP Annual Report 2026~\cite{AR2026},
+Figure~2). The Nov-4 production simulates the proton target (left) up to the downstream face of the target station.}
+\label{fig:ar}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  lab/.style={font=\scriptsize,align=center},
+  mu/.style={-{Stealth[length=2.2mm]},thick,red!75!black},
+  had/.style={-{Stealth[length=1.6mm]},blue!60!black},
+  ph/.style={decorate,decoration={snake,amplitude=0.6mm,segment length=2mm},green!40!black}]
+  % ---------------- top: layout, not to scale
+  \draw[-{Stealth[length=3mm]},very thick,orange!80!black] (-1.8,2.6) -- (-0.05,2.6) node[lab,above,pos=0.4,text=black]{400\,GeV p};
+  \fill[orange!12] (-0.2,1.5) rectangle (3.6,3.7);
+  \draw[orange!70!black] (-0.2,1.5) rectangle (3.6,3.7);
+  \node[lab,anchor=north west] at (-0.2,3.7) {Cu proximity shielding};
+  \fill[gray!25] (0.2,2.05) rectangle (3.0,3.15);
+  \draw[gray!70!black] (0.2,2.05) rectangle (3.0,3.15);
+  \foreach \i in {0,...,18} { \pgfmathsetmacro{\xx}{0.3+\i*0.142} \fill[gray!70!black] (\xx,2.15) rectangle ++(0.09,0.9); }
+  \node[lab,below] at (1.5,1.5) {19 W plates (Ta clad, He gaps)};
+  \draw[dashed,thick,red!70!black] (3.75,1.2) -- (3.75,4.0);
+  \node[lab,text=red!70!black,align=left,anchor=west] at (3.8,3.75) {recording\\plane};
+  \foreach \y in {2.3,2.6,2.9} \draw[mu] (2.4,\y) -- (5.0,\y+0.25*\y-0.65);
+  \node[lab,text=red!75!black] at (4.6,1.75) {muons};
+  \fill[blue!10] (5.4,1.5) rectangle (9.2,3.7); \draw[blue!50!black] (5.4,1.5) rectangle (9.2,3.7);
+  \foreach \x in {5.6,6.35,7.1,7.85,8.6} \fill[blue!35] (\x,1.8) rectangle ++(0.5,1.6);
+  \node[lab] at (7.3,1.25) {muon shield (MS1--MS7)};
+  \fill[gray!8] (9.6,1.5) rectangle (12.4,3.7); \draw[gray] (9.6,1.5) rectangle (12.4,3.7);
+  \node[lab] at (11.0,2.6) {SND, decay\\volume, veto,\\spectrometer};
+  \draw[decorate,decoration={brace,amplitude=2mm}] (-0.2,4.25) -- (3.75,4.25) node[lab,midway,above=2.5mm]{\textbf{Nov-4 simulation} (this note)};
+  \draw[decorate,decoration={brace,amplitude=2mm}] (5.4,4.25) -- (12.4,4.25) node[lab,midway,above=2.5mm]{uses the Nov-4 muons as input (not in this note)};
+  % ---------------- bottom: what happens inside the target
+  \begin{scope}[yshift=-0.6cm]
+  \draw[gray!60,rounded corners] (-1.9,-3.3) rectangle (12.9,1.0);
+  \node[lab,anchor=north west] at (-1.85,0.95) {\textbf{inside the target}};
+  \draw[-{Stealth[length=2.5mm]},thick,orange!80!black] (-1.6,-0.9) -- (0,-0.9);
+  \fill[orange!80!black] (0.05,-0.9) circle (0.09);
+  \node[lab,anchor=south east] at (-0.05,-0.7) {first collision\\Pythia 8.223\\(Pythia 6: c, b)};
+  % long-lived decays
+  \draw[had] (0.1,-0.85) -- (2.8,0.2);
+  \draw[mu] (2.8,0.2) -- (4.4,0.45);
+  % prompt decays of the Pythia event
+  \draw[had] (0.1,-0.9) -- (1.6,-0.6);
+  \draw[mu] (1.6,-0.6) -- (4.4,-0.35); \draw[mu] (1.6,-0.6) -- (4.4,-0.75);
+  % cascade
+  \draw[had] (0.1,-0.95) -- (2.4,-2.0);
+  \fill[blue!60!black] (2.4,-2.0) circle (0.08);
+  \node[lab,anchor=north east] at (2.3,-2.1) {Geant4 11.2 FTFP\_BERT\\cascade, hadrons $>10$\,GeV};
+  \draw[had] (2.4,-2.0) -- (3.4,-1.6); \draw[mu] (3.4,-1.6) -- (4.4,-1.45);
+  \draw[ph] (2.4,-2.0) -- (3.4,-2.45); \draw[mu] (3.4,-2.45) -- (4.4,-2.25); \draw[mu] (3.4,-2.45) -- (4.4,-2.65);
+  % labels, right column
+  \node[lab,anchor=west] at (4.5,0.45) {$\pi$, K, K$_L$, hyperons $\to\mu$: forced, split $\times10$};
+  \node[lab,anchor=west] at (4.5,-0.55) {$\eta,\omega,\rho,\phi,\eta'$, J/$\psi$ $\to\mu\mu(\gamma)$: Pythia decays};
+  \node[lab,anchor=west] at (4.5,-1.45) {mesons decaying inside the cascade};
+  \node[lab,anchor=west] at (4.5,-2.45) {$\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$: boosted};
+  \node[lab,anchor=west,text=gray] at (4.5,-3.0) {soft particles: Russian roulette (weight $1/q$)};
+  \draw[gray!50] (10.45,-2.7) -- (10.45,0.7);
+  \node[lab,align=left,anchor=west] at (10.5,-1.0) {muons made with\\$E>10$\,GeV,\\Geant4 transport\\to the recording\\plane; one row\\each, weight $w$\\= real muons\\per spill};
+  \end{scope}
+\end{tikzpicture}
+\caption{Sketch of what the Nov-4 production simulates (not to scale). Top: the target station, where the muons are
+recorded, and the downstream systems that use them. Bottom: the muon sources inside the target and how each is
+simulated (Sections~\ref{sec:settings}--\ref{sec:g4}).}
+\label{fig:sketch}
+\end{figure}
 
 \paragraph{Conventions.} One spill is \num{4e13}\,\pot (the \fair \fpath{run_fixedTarget.py} default). Fifteen years of
 running are \num{1.5e7} spills $=\num{6e20}$\,\pot. Unless stated otherwise, rates are muons per spill. The recording plane is
@@ -124,7 +198,11 @@ the downstream face of the target station, $z=-0.45$\,cm in the veto frame ($z_\
 
 \paragraph{Authorship of the work.} The production code (\fpath{tailtransport}, \fpath{tail_produce.py}, the charm cascade and
 the pool builder) and the production on Eiger are by S.\,R.~Qasim. The comparisons with \fair 2026 and 2018 and the
-\pT-at-production study are by G.~Frisella.
+\pT-at-production study are by G.~Frisella. A snapshot of the production code, the production documentation and the
+\pT-at-production study are in the GitHub repository
+\href{https://github.com/Gfrisella/Zurich_Target_Production}{\texttt{github.com/Gfrisella/Zurich\_Target\_Production}}
+(private, access on request). The deck, its plotting scripts and this note are in
+\href{https://github.com/Gfrisella/Presentation_UZH_target_prod}{\texttt{github.com/Gfrisella/Presentation\_UZH\_target\_prod}}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{The production chain}
@@ -890,6 +968,8 @@ With $N$ chunks, sum them and divide the rate by $N$ (and the error by $N$).
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
 \begin{thebibliography}{99}
+\bibitem{AR2026} SHiP Collaboration, HI-ECN3 Project Team, ``BDF/SHiP Annual Report 2026'', CERN-SPSC-2026-XXX / SPSC-SR-XXX,
+10 November 2026.
 \bibitem{deck} G.~Frisella, S.\,R.~Qasim, ``The Nov-4 muon source'', presentation, 2~Dec~2026, GitHub
 \texttt{Gfrisella/Presentation\_UZH\_target\_prod}.
 \bibitem{cascade} H.~Dijkstra, T.~Ruf, ``Heavy flavour cascade production in a beam dump'', CERN-SHiP-NOTE-2015-009;
