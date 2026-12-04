@@ -232,8 +232,13 @@ hadrons (\num{5.3e-7} per proton). The proton--target process is therefore split
   \end{itemize}
 \item \textbf{Charm (component 2)}
   \begin{itemize}
-  \item the \fair charm cascade~\cite{cascade}: in every inelastic interaction of the cascade above 34\GeV, one $c\bar c$
-        pair is forced with Pythia~6;
+  \item the \fair charm cascade~\cite{cascade}: in every inelastic interaction of the cascade above 34\GeV,\footnote{The 34\GeV threshold is
+        taken from \fair \fpath{macro/makeCascade.py} (\texttt{pbeaml}), whose $c\bar c$ cross-section tables start
+        there; we kept it so that the two cascades agree. Below it the $c\bar c$ yield is negligible: a 34\GeV hadron on
+        a nucleon at rest gives $\sqrt{s}\approx8\GeV$ (27\GeV for the 400\GeV primary), close to the $c\bar c$
+        threshold where the cross section falls steeply. The resulting charm carries a few GeV, so its muons stop in
+        the target and the hadron absorber, and Pythia~6 is unreliable this close to threshold. The loss below 34\GeV
+        was not quantified.} one $c\bar c$ pair is forced with Pythia~6;
   \item each pair is weighted by its probability, so every proton makes charm.
   \end{itemize}
 \item \textbf{Beauty (component 3)}
@@ -339,8 +344,10 @@ vessel and a steel enclosure. Around them is copper proximity shielding (55\,cm 
 checked for overlaps and against the \fair layout on axis (Fig.~\ref{fig:target}). The simulated volume also contains
 20.3\,cm of air between the end of the Cu box ($z=-0.2075$\,m) and the recording plane ($z=-0.0045$\,m). Its effect on the
 muon weight is about $10^{-7}$.
-\item Beam: as \fair, a Gaussian with $\sigma=0.8$\,cm in $x$ and $y$ plus painting on a circle of radius 5\,cm
-(\fpath{tail_produce.py --prepare-fairship-beam}: \num{2e6} points, seed 20261103, file \fpath{beamspot.npy}).
+\item Beam: the \fair default profile, i.e.\ the proton is placed on a circle of radius 5\,cm (beam painting, uniform in
+angle) and then smeared by a Gaussian with $\sigma=0.8$\,cm in $x$ and in $y$. The profile was sampled once into a table
+of \num{2e6} $(x,y)$ points, and every proton takes a random point of this table as its impact position on the target.
+\textbf{This smearing is too small:} the expected beam has $\sigma=1.6$\,cm (Section~\ref{sec:summary}).
 \item First interaction: the interaction point is drawn from the optical depth computed with Geant4's proton
 inelastic length (the survival probability through the whole target is about $e^{-17}$). The target nucleon is p or n
 in the ratio $Z/A$ of the material.
@@ -858,6 +865,11 @@ the same statistics above 250\GeV needs \num{2.2e13}\,\pot, i.e.\ $\gtrsim\num{4
 
 \paragraph{Limitations.}
 \begin{itemize}
+\item Beam smearing: the production used the \fair default Gaussian $\sigma=0.8$\,cm, while the expected SPS beam has
+$\sigma=1.6$\,cm (both on top of the 5\,cm painting). The muon distributions at the recording plane are therefore slightly
+too narrow in $x$ and $y$. Because the painting and the smearing only shift the impact point, the effect could be
+corrected without rerunning by adding an extra Gaussian shift of $\sqrt{1.6^2-0.8^2}=1.39$\,cm to the positions of all
+muons of a proton. This neglects the target edges, which are far from the beam.
 \item Weighted, correlated rows: $n_\text{eff}\approx\num{3e8}$ for \num{2.62e9} rows; errors should be summed per parent.
 \item Muons only: soft particles are mostly dropped, muons are made with $E>10\GeV$, and there is one recording plane; no hadrons, $\gamma$, $e$ or neutrons.
 \item No production direction in the pool (only $|\pprod|$); \pT at production only from the validation run.
@@ -921,7 +933,7 @@ Build the module with the \texttt{Check:event} fix (\fpath{tt_g411_p8223_v2}). T
 
 \subsection{Preparation}
 \begin{lstlisting}
-python3 bin/tail_produce.py --prepare-fairship-beam                     # beamspot.npy: Gauss 0.8 cm + 5 cm painting
+python3 bin/tail_produce.py --prepare-fairship-beam                     # beamspot.npy: Gauss 0.8 cm + 5 cm painting (1.6 cm expected)
 python3 bin/charm_cascade.py --table --flavour charm  --target FairShip # chi tables for this target
 python3 bin/charm_cascade.py --table --flavour beauty --target FairShip
 \end{lstlisting}
