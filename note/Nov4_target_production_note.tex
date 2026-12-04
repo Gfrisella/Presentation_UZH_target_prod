@@ -281,7 +281,7 @@ total & 11\,900 slices & & & \num{2.621e9} & \num{4.693e10} & \\
   \item Geant4: $5000+k$;
   \item beam spot: $7000+k$;
   \item charm/beauty cascade: Pythia~6 run $\mathit{gid}$ of slice $k$ uses $4000k+\mathit{gid}$ (an earlier version
-        overflowed the Pythia~6 limit of $9\times10^8$, Section~\ref{sec:bugs}); Geant4 $6000+k$;
+        overflowed the Pythia~6 limit of $9\times10^8$); Geant4 $6000+k$;
   \item heavy-flavour decays: Geant4 $8000+k$, numpy $9000+k$.
   \end{itemize}
 \item \textbf{Slurm jobs} (submitted 4~Nov~2026, 00:35; job script \fpath{veto/eiger_tpc.sbatch}):
@@ -292,7 +292,7 @@ total & 11\,900 slices & & & \num{2.621e9} & \num{4.693e10} & \\
   \item 8274549: beauty, 4 tasks;
   \item 8274550--8274553: retries;
   \item 8274554: pool build (\fpath{veto/eiger_tpcpool.sbatch}), rerun as 8275986 after a time-out and as 8276444 after
-        the heavy-flavour decay fix (Section~\ref{sec:bugs}).
+        a fix of the beauty decays in Pythia~8.223 (charm and beauty decays rerun as 8276442 and 8276443).
   \end{itemize}
 \item \textbf{Outcome:} all 11\,900 slices completed (0 failed), 354\,GB in total.
 \item \textbf{Resources:} about 102 node-hours ($\approx\num{1.3e4}$ core-hours booked); 11\,h from submission to the last
@@ -379,7 +379,7 @@ frame & \texttt{Beams:frameType = 2}, \texttt{idA = 2212}, \texttt{idB = 2212} (
 processes & \texttt{SoftQCD:inelastic}, \texttt{PhotonCollision:gmgm2mumu}, \texttt{PromptPhoton:all}, \texttt{WeakBosonExchange:all}, \texttt{WeakSingleBoson:all} (all \texttt{on}) \\
 stable & \texttt{ParticleDecays:limitTau0 = on}, \texttt{tau0Max = 10.} ($c\tau>10$\,mm): $\pi$, K, K$_L$, K$_S$, $\Lambda$, \ldots{} go to Geant4 \\
 decayed in Pythia & $\eta,\omega,\rho,\phi,\eta'$, J/$\psi$, D, B, $\tau$ \\
-\texttt{Check:event} & on in the decayers inside the transport (Section~\ref{sec:bugs}) \\
+\texttt{Check:event} & on in the decayers inside the transport \\
 seed & \texttt{Random:seed} $=2s+i+1$ with $s=1000+k$ for slice $k$, $i=0$ (p target) or 1 (n target) \\
 quarkonia sample & same settings; only J/$\psi$, $\psi(2S)$, $\Upsilon(1S\text{--}3S)$ of each event kept \\
 \bottomrule
@@ -443,23 +443,6 @@ beauty hadrons with $E>10\GeV$ per proton (Fig.~\ref{fig:charm}).
 (\fpath{make_hists.py had}, input \fpath{/disk/lhcb_data/sqasim/nov4_raw/tail/{charmc,beautyc}_had_*.npz}).}
 \label{fig:charm}
 \end{figure}
-
-\subsection{Bugs found and fixed before the final sample}
-\label{sec:bugs}
-\begin{itemize}
-\item \textbf{Pythia~6 seed overflow.} The old seed $19780503+2\times(10^5\,\text{slice}+\text{bin})$ exceeded the Pythia~6 limit
-($9\times10^8$) for all our slices. It is now $4000k+\mathit{gid}$. Pythia~6 runs are done in batches of 100 interactions with
-retries and halving, so no weight is lost (checked: 0\,\% lost).
-\item \textbf{Broken Pythia 8.223 B decays.} With \texttt{Check:event} off, Pythia~8.223 returned broken B$^+$/B$^0$ decays at
-a rate of about $3\times10^{-7}$ (e.g.\ NaN photons and a 3.5\,TeV D$^{*-}$), which gave two beauty events with 500--870\GeV muons. Fix:
-\texttt{Check:event} on, and every decay is validated (finite values, energy conserved to 0.1\,\%, up to 5 retries). Module
-\fpath{tt_g411_p8223_v2}, checked on \num{9.6e6} B$^+$ and B$^0$ decays (0 bad). The charm and beauty decays were rerun from the
-existing hadron files (jobs 8276442, 8276443) and the pool was rebuilt (8276444). D, $\eta$, $\omega$, $\rho$, $\phi$,
-$\eta'$, J/$\psi$, $\Upsilon$, $\tau$ and B$_s$ decays were clean in \num{9.6e6} decays each (\fpath{cpp/tailgen/decay_check.cc}).
-\item \textbf{Cascade quarkonia dropped.} The pool builder had dropped quarkonia made in the cascade (process 7), which are
-1.1\,\% of the quarkonium muons. Fixed in \fpath{build_pool_v5.py}.
-\item \textbf{Pool $p\geq400\GeV$.} Rows above the beam energy are dropped and counted in \fpath{pool.json}. There are none in the final pool.
-\end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage

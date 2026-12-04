@@ -82,3 +82,4 @@ optimisation) and the Nov-9 neutrino production were made, with comparisons. 28 
 - 2026-12-04: note: annual-report facility figure + TikZ sketch in the introduction; Zurich_Target_Production repo quoted in the authorship.
 - 2026-12-04: note: general itemize reverted, lists kept only in 2.1/2.2 (see note/README.md).
 - 2026-12-04: note: beam smearing 0.8 vs 1.6 cm flagged, 34 GeV footnote (see note/README.md). Deck slides still say 0.8 cm without the warning.
+- 2026-12-04: note: Section 3.5 (bugs) removed.
