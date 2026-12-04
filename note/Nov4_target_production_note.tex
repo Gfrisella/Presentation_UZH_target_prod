@@ -284,14 +284,14 @@ total & 11\,900 slices & & & \num{2.621e9} & \num{4.693e10} & \\
         overflowed the Pythia~6 limit of $9\times10^8$); Geant4 $6000+k$;
   \item heavy-flavour decays: Geant4 $8000+k$, numpy $9000+k$.
   \end{itemize}
-\item \textbf{Slurm jobs} (submitted 4~Nov~2026, 00:35; job script \fpath{veto/eiger_tpc.sbatch}):
+\item \textbf{Slurm jobs} (submitted 4~Nov~2026, 00:35; job script \fpath{eiger_tpc.sbatch}):
   \begin{itemize}
   \item 8274546: min.\ bias, 47 tasks;
   \item 8274547: quarkonia, 20 tasks;
   \item 8274548: charm, 24 tasks;
   \item 8274549: beauty, 4 tasks;
   \item 8274550--8274553: retries;
-  \item 8274554: pool build (\fpath{veto/eiger_tpcpool.sbatch}), rerun as 8275986 after a time-out and as 8276444 after
+  \item 8274554: pool build (\fpath{eiger_tpcpool.sbatch}), rerun as 8275986 after a time-out and as 8276444 after
         a fix of the beauty decays in Pythia~8.223 (charm and beauty decays rerun as 8276442 and 8276443).
   \end{itemize}
 \item \textbf{Outcome:} all 11\,900 slices completed (0 failed), 354\,GB in total.
@@ -311,7 +311,7 @@ costs 6.8\,ms. One core alone would need about 1.2 years.
 \centering
 \includegraphics[width=0.85\linewidth]{cpu.pdf}
 \caption{CPU time per production type, measured on the UZH farm and scaled to the production size
-(\fpath{make_cpu_plot.py}, input \fpath{/disk/lhcb_data/sqasim/tpc_validation/log}).}
+(\fpath{make_cpu_plot.py}, input: logs of the farm validation run).}
 \label{fig:cpu}
 \end{figure}
 
@@ -330,8 +330,7 @@ collision and as the decayer of prompt and heavy-flavour hadrons inside the tran
 \item Transport: Geant4~11.2~\cite{geant4}, physics list FTFP\_BERT.
 \item Charm and beauty first collisions: Pythia~6.4.28~\cite{pythia6} (\fpath{cpp/tailgen/pythia6_charm.f},
 \fpath{pythia6_mesons.f}, built by \fpath{build_pythia6.sh}).
-\item Environment: container \fpath{/disk/lhcb_data/sqasim/images/cudabear_november_2025.sif} (farm) and the same image on
-Eiger.
+\item Environment: the \texttt{cudabear} container image of November~2025 (Geant4~11.2, python, pybind11), the same image on the farm and on Eiger.
 \end{itemize}
 
 \subsection{Beam and target}
@@ -440,7 +439,7 @@ beauty hadrons with $E>10\GeV$ per proton (Fig.~\ref{fig:charm}).
 \includegraphics[width=0.48\linewidth]{charm_src.pdf}\hfill
 \includegraphics[width=0.48\linewidth]{charm_species.pdf}
 \caption{Left: charm hadrons per proton from the first collision and from the cascade. Right: charm species
-(\fpath{make_hists.py had}, input \fpath{/disk/lhcb_data/sqasim/nov4_raw/tail/{charmc,beautyc}_had_*.npz}).}
+(\fpath{make_hists.py had}, input: the charm and beauty hadron files \fpath{{charmc,beautyc}_had_*.npz}).}
 \label{fig:charm}
 \end{figure}
 
@@ -502,8 +501,10 @@ becomes 8 times cheaper.
 $n_\text{rep}=10$ for min.\ bias, charm and beauty, and 20 for quarkonia (\texttt{--split}).
 
 \paragraph{Muon weight window.} The recorded muons pass a weight window per $(p,\pT)$ cell with $F=0.1$ (option
-\texttt{--muon-window}; tables \fpath{weight_window_{FairShip_split10,charmc_split10,beautyc_split10}_F0.1.npz} in
-\fpath{/disk/lhcb_data/sqasim/tpc_validation/}). This reduces the rows per collision from 19.6 to 0.58 for min.\ bias (charm
+\texttt{--muon-window}). The three tables \fpath{weight_window_{FairShip,charmc,beautyc}_split10_F0.1.npz} are in \texttt{Gfrisella/Zurich\_Target\_Production},
+folder \fpath{production_code/weight_windows/}. In each cell $w_\text{min}=F\sum w^2/\sum w$ of the muons of the farm validation run
+(Section~\ref{sec:farmval}), for cells with at least 1000 muons; \fpath{production_code/bin/make_weight_window.py} rebuilds the
+min.\ bias table identically. This reduces the rows per collision from 19.6 to 0.58 for min.\ bias (charm
 5.3$\times$, beauty 3.9$\times$ fewer rows), with the flux unchanged (1.000) and 99.9\,\% of $n_\text{eff}$ kept.
 
 \paragraph{Unbiasedness.} Each step was checked against the same slices without it: roulette vs none $0.995\pm0.009$;
@@ -539,8 +540,7 @@ and $N_\text{protons}$ is the number of protons (or Pythia events for quarkonia)
 statistical error $\sqrt{\sum w^2}$ (an underestimate, because of the correlated copies). Example: the
 \num{2.62e9} rows have a mean weight of about 18 in the whole production, and $\sum w=\num{4.69e10}$ muons per spill.
 
-\paragraph{The pool.} The pool is in \fpath{/disk/lhcb_data/sqasim/nov4_pool/} (\fpath{/disk/lhcb_data} $=$
-\fpath{/disk/gfs_lhcb}, 145\,GB), built with
+\paragraph{The pool.} The pool (145\,GB, on the UZH farm; available from the authors) was built with
 \begin{lstlisting}
 python3 bin/build_pool_v5.py --src <production>/tail --out <pool> --pot 4e13 --tags minbias,onia,charmc_mu,beautyc_mu
 \end{lstlisting}
@@ -556,9 +556,8 @@ production, no direction); \texttt{ch} (decay channel).
 \item \fpath{pool.json}: protons per component (\texttt{events}: \num{2999999999}, \num{49999999974}, \num{3e7}, \num{1e7}),
 flux per spill per component (\num{3.9539e10}, \num{1.8558e8}, \num{7.2011e9}, \num{2.418e6}), rows and scale factors per chunk.
 \fpath{farm.md5} / \fpath{eiger.md5}: checksums.
-\item The raw production (354\,GB: slice files, logs, weight windows, command lists) is only on CSCS scratch,
-\fpath{/capstor/scratch/cscs/sqasim/target-production-complete-november-4-2026}, which is purged after about 30 days
-(about 4~Dec~2026). Only the charm and beauty hadron files (15\,GB) are on the farm, in \fpath{/disk/lhcb_data/sqasim/nov4_raw/tail}.
+\item The raw production (354\,GB: slice files, logs, weight windows, command lists) was only on CSCS scratch, which is purged after about 30 days
+(about 4~Dec~2026). Only the charm and beauty hadron files (15\,GB) were kept, on the UZH farm.
 \end{itemize}
 
 \paragraph{Effective statistics.} The rows are not independent muons: $n_\text{eff}\approx\num{3e8}$ equal-weight muons
@@ -621,9 +620,10 @@ per bin (\fpath{make_pzpt_comp.py} $\to$ \fpath{data/pzpt_comp.npz}, \fpath{make
 \label{sec:valid}
 
 \subsection{Smoke test and farm validation}
+\label{sec:farmval}
 
 Before the production, a farm validation run with the production settings was made on 3~Nov
-(\fpath{/disk/lhcb_data/sqasim/tpc_validation}; commands in Appendix~\ref{app:val}). It has 64 min.\ bias slices of \num{2e4}
+(on the UZH farm; commands in Appendix~\ref{app:val}). It has 64 min.\ bias slices of \num{2e4}
 protons on the \fair target (\texttt{mbF}) and on the older ECN3 Mo+W target (\texttt{mbM}), 16 quarkonia slices of
 \num{2e6} events (\texttt{onF}), 8 charm and 4 beauty slices. The geometry has no overlaps, and no Pythia version mismatch
 or lost Pythia~6 weight was found. A smoke test on Eiger before the production agreed with this run to 0.99 (min.\ bias), 1.06 (quarkonia), 0.997
@@ -631,7 +631,7 @@ or lost Pythia~6 weight was found. A smoke test on Eiger before the production a
 
 \subsection{Reproducing the 2018 FairShip sample}
 
-The 2018 \fair sample (506\,M muons, \fpath{/disk/lhcb_data/sqasim/reference-2018-fairship-506M/reference_2018.h5}, weights per
+The 2018 \fair sample (506\,M muons, converted to \fpath{reference_2018.h5}, weights per
 \num{5e13}, multiplied by 0.8 for \num{4e13}) is not like for like:
 \begin{itemize}
 \item Target: 2018 had 13 Mo + 4 W plates (61\,cm W); now there are 144\,cm of W. With the same definition ($\pprod>25\GeV$, validation runs \texttt{mbF}
@@ -661,8 +661,7 @@ production (\fpath{make_hists.py ref}, \fpath{make_plots.py}).}
 
 \paragraph{Sample.} \fair Mbias2026, \fpath{/eos/experiment/ship/simulation/bkg/Mbias2026/CERN/merged_final_target/ecut1GeV_dimuonboost1_2609}:
 50 files (\fpath{pythia8_Geant4_eCut_1.0_PoT_<N>_CERN_j<job>.root}), \num{9.76e8}\,\pot from the file names. This is the
-sample \emph{without} dimuon boost, so the stored weight 1 is exact. Copied to
-\fpath{/disk/gfs_lhcb/gfrise/Study_on_Veto_System/Muon_flux_gsimple2026/mbias2026_ecut1_boost1/}. The number of \pot was
+sample \emph{without} dimuon boost, so the stored weight 1 is exact. The analysis scripts are in \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{fairship2026_comparison/}. The number of \pot was
 checked from the events (\fpath{check_pot.py}): the sum over runs of the largest \texttt{EventId} is 0.9991 of the \pot in the names,
 and there are no duplicate (run, event) pairs. 1.1\,\% of the events are stored.
 \begin{itemize}
@@ -793,14 +792,14 @@ Pythia~8.223 and Geant4~11.2 FTFP\_BERT, follows hadrons above 1.1\GeV (muons ab
 $\theta\leq0.3$\,rad at its production point. There are three parts of \num{1e7} protons each: min.\ bias ($500\times\num{2e4}$,
 heavy-flavour descendants removed), charm ($1000\times\num{1e4}$, forced, 50\,\% of the hadrons kept with weight 2) and beauty
 ($400\times\num{2.5e4}$, from the Nov-4 beauty hadrons, 5\,\% kept). The weight per spill is
-$w_\text{decay}\times\num{4e13}/(N_\text{p}\,n_\text{rep})$, so one row stands for about \num{4e6} neutrinos. The raw files are in \fpath{/disk/lhcb_data/sqasim/nu_prod/tail/}.
+$w_\text{decay}\times\num{4e13}/(N_\text{p}\,n_\text{rep})$, so one row stands for about \num{4e6} neutrinos. The raw files are on the UZH farm (available from the authors).
 Per spill ($E>1\GeV$, $\theta<0.3$): $\nu_\mu$ \num{2.2e11}, $\bar\nu_\mu$ \num{1.6e11}, $\nu_e$ \num{2.2e10}, $\bar\nu_e$
 \num{2.1e10}, $\nu_\tau+\bar\nu_\tau$ \num{3.1e9}.
 
-The reference is the \fair GSimple 2026 flux (A.~Iuliano), \fpath{/eos/experiment/ship/user/aiuliano/inputs_gevgen_fnal/flux_gsimple_2026_10_22_finaltargetproduction/shuffled_Mbias2026_finaltarget_Cascade2026P8_merged_nuflux_gsimple.root}, tree \texttt{flux;20},
+The reference is the \fair GSimple 2026 flux of A.~Iuliano (production \texttt{flux\_gsimple\_2026\_10\_22\_finaltargetproduction}, file \fpath{shuffled_Mbias2026_finaltarget_Cascade2026P8_merged_nuflux_gsimple.root}), tree \texttt{flux;20},
 \num{1.6142e7} neutrinos, \num{1.4646e9}\,\pot (\texttt{meta}), flux window at $z_\text{FS}=4.347$\,m, $E>0.5\GeV$, weight 1
 (Mbias) or 1.575--1.684 (cascade). It was converted with \fpath{convert_gsimple.py} to the veto frame and straight lines, and compared with
-\fpath{compare_flux.py} in \fpath{/disk/gfs_lhcb/gfrise/Study_on_Veto_System/Neutrino_flux_gsimple2026/}. The results are in Table~\ref{tab:nu} and Fig.~\ref{fig:nu}. $\nu_\mu$ and $\bar\nu_\mu$ agree to 1--2\,\% (1.01/1.02 in the vessel acceptance), which means that $\pi$/K production and decay agree. In GSimple, $\nu_e$ and
+\fpath{compare_flux.py} (both in \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{neutrino_comparison/}). The results are in Table~\ref{tab:nu} and Fig.~\ref{fig:nu}. $\nu_\mu$ and $\bar\nu_\mu$ agree to 1--2\,\% (1.01/1.02 in the vessel acceptance), which means that $\pi$/K production and decay agree. In GSimple, $\nu_e$ and
 $\bar\nu_e$ from minimum bias are 22--31\,\% lower, charm is about 20\,\% lower, and $\nu_\tau$ is 0.52. The $\nu_\tau$ difference points to the D$_s$ fraction or
 the D$_s\to\tau\nu$ branching ratio: $\nu_\tau/\nu_\mu$ in charm is 0.10 (GSimple) vs 0.15 (ours).
 
@@ -884,21 +883,19 @@ scratch (purge about 4~Dec~2026), together with the Eiger job scripts and comman
 what & location \\
 \midrule
 \endhead
-production code (snapshot) & GitHub \texttt{Gfrisella/Zurich\_Target\_Production} (private), folder \fpath{production_code/}; farm copy of
-\fpath{/disk/users/sqasim/workspace/uzh/Veto_System/veto} as of 3~Dec~2026 (files dated 4--9~Nov). Not guaranteed byte-identical to the
+production code (snapshot) & GitHub \texttt{Gfrisella/Zurich\_Target\_Production} (private), folder \fpath{production_code/}; copy of the farm version of the code as of 3~Dec~2026 (files dated 4--9~Nov). Not guaranteed byte-identical to the
 Eiger copy. \\
-production on Eiger & \fpath{/capstor/scratch/cscs/sqasim/target-production-complete-november-4-2026/} (\fpath{tail/}, \fpath{log/},
-\fpath{config/} weight windows, \fpath{cmds/}), job scripts \fpath{veto/eiger_tpc.sbatch}, \fpath{veto/eiger_tpcpool.sbatch} \\
-production log & \fpath{production_code/docs/STATUS_excerpt_3-4Nov.md} (from \fpath{veto/docs/STATUS.md}) \\
-muon pool & \fpath{/disk/lhcb_data/sqasim/nov4_pool/} (\fpath{train_*.h5}, \fpath{hidden_*.h5}, \fpath{pool.json}, \fpath{*.md5}, \fpath{README.md}) \\
-heavy-flavour hadrons & \fpath{/disk/lhcb_data/sqasim/nov4_raw/tail/{charmc,beautyc}_had_*.npz} \\
-farm validation run & \fpath{/disk/lhcb_data/sqasim/tpc_validation/} (\fpath{tail/}, \fpath{log/}, weight windows); module \fpath{/disk/lhcb_data/sqasim/tt_g411_p8223} \\
-2018 \fair sample & \fpath{/disk/lhcb_data/sqasim/reference-2018-fairship-506M/reference_2018.h5} \\
-\fair Mbias2026 (no boost) & EOS \fpath{/eos/experiment/ship/simulation/bkg/Mbias2026/CERN/merged_final_target/ecut1GeV_dimuonboost1_2609}; copy in
-\fpath{/disk/gfs_lhcb/gfrise/Study_on_Veto_System/Muon_flux_gsimple2026/mbias2026_ecut1_boost1/} \\
-comparison with \fair 2026 & \fpath{/disk/gfs_lhcb/gfrise/Study_on_Veto_System/Muon_flux_gsimple2026/} (README there) \\
+production on Eiger & CSCS scratch (slice files, logs, command lists, job scripts \fpath{eiger_tpc.sbatch} and \fpath{eiger_tpcpool.sbatch}), purged about 4~Dec~2026 \\
+weight windows & \texttt{Gfrisella/Zurich\_Target\_Production}, \fpath{production_code/weight_windows/}; rebuilt by \fpath{production_code/bin/make_weight_window.py} \\
+production log & \fpath{production_code/docs/STATUS_excerpt_3-4Nov.md} (excerpt of the working log) \\
+muon pool & UZH farm, available from the authors (\fpath{train_*.h5}, \fpath{hidden_*.h5}, \fpath{pool.json}, \fpath{*.md5}, \fpath{README.md}) \\
+heavy-flavour hadrons & UZH farm, available from the authors (\fpath{{charmc,beautyc}_had_*.npz}) \\
+farm validation run & UZH farm, available from the authors (\fpath{tail/}, \fpath{log/}); commands in \fpath{production_code/docs/validation_3nov_cmds.txt} \\
+2018 \fair sample & \fpath{reference_2018.h5} (conversion of the 2018 \fair muon sample), available from the authors \\
+\fair Mbias2026 (no boost) & EOS \fpath{/eos/experiment/ship/simulation/bkg/Mbias2026/CERN/merged_final_target/ecut1GeV_dimuonboost1_2609} \\
+comparison with \fair 2026 & \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{fairship2026_comparison/} \\
 \pT at production & GitHub \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{pt_production/} \\
-neutrinos & \fpath{/disk/lhcb_data/sqasim/nu_prod/tail/}; comparison \fpath{/disk/gfs_lhcb/gfrise/Study_on_Veto_System/Neutrino_flux_gsimple2026/} \\
+neutrinos & raw files available from the authors; comparison \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{neutrino_comparison/} \\
 deck and this note & GitHub \texttt{Gfrisella/Presentation\_UZH\_target\_prod}: deck \fpath{main.tex}, plot scripts \fpath{make_*.py}, histograms \fpath{data/}, note \fpath{note/} \\
 \bottomrule
 \end{longtable}
@@ -906,8 +903,8 @@ deck and this note & GitHub \texttt{Gfrisella/Presentation\_UZH\_target\_prod}: 
 \subsection{Environment and build}
 \begin{lstlisting}
 # inside the cudabear container (Geant4 11.2, python, pybind11):
-apptainer exec /disk/lhcb_data/sqasim/images/cudabear_november_2025.sif bash
-export PYTHIA8_223=<pythia 8.223 install prefix>     # on Eiger: /capstor/scratch/cscs/sqasim/pythia8223
+apptainer exec <cudabear_november_2025.sif> bash
+export PYTHIA8_223=<pythia 8.223 install prefix>
 bash cpp/tailgen_g411_p8223/build.sh                 # -> tailtransport*.so (G4 11.2 + Pythia 8.223)
 bash cpp/tailgen/build_pythia6.sh                    # Pythia 6.4.28 executables (charm / beauty first collisions)
 export PYTHIA8DATA=$PYTHIA8_223/share/Pythia8/xmldoc
@@ -920,8 +917,12 @@ python3 bin/tail_produce.py --prepare-fairship-beam                     # beamsp
 python3 bin/charm_cascade.py --table --flavour charm  --target FairShip # chi tables for this target
 python3 bin/charm_cascade.py --table --flavour beauty --target FairShip
 \end{lstlisting}
-The muon weight windows ($F=0.1$) are derived from the validation run, as
-\fpath{weight_window_{FairShip_split10,charmc_split10,beautyc_split10}_F0.1.npz}.
+The muon weight windows ($F=0.1$) are taken from \fpath{production_code/weight_windows/}, or rebuilt from a validation run:
+\begin{lstlisting}
+python3 bin/make_weight_window.py '<validation>/tail/mbF_*.npz' --out weight_window_FairShip_split10_F0.1.npz
+python3 bin/make_weight_window.py '<validation>/tail/charmc_mu_*.npz' --out weight_window_charmc_split10_F0.1.npz
+python3 bin/make_weight_window.py '<validation>/tail/beautyc_mu_*.npz' --out weight_window_beautyc_split10_F0.1.npz
+\end{lstlisting}
 
 \subsection{Production commands}
 The exact Eiger command lists are in \fpath{cmds/} on CSCS. The commands below are the farm-validation commands
@@ -957,11 +958,11 @@ python3 bin/tail_produce.py --emin 10 --mode complete --physics FTFP_BERT --n-sl
 HF_EMIN=10 python3 bin/charm_cascade.py --hadrons --flavour charm --target FairShip --slice 18000 --events 10000 && \
 python3 bin/hf_decay.py --tag charmc --slice 18000 --target FairShip --physics FTFP_BERT --emin 10 --split 10
 \end{lstlisting}
-Output files \fpath{tpc_validation/tail/<tag>_<slice>.npz} contain \texttt{events}, \texttt{rep}, \texttt{w\_decay}, \texttt{px py pz}
+Output files \fpath{tail/<tag>_<slice>.npz} contain \texttt{events}, \texttt{rep}, \texttt{w\_decay}, \texttt{px py pz}
 (exit), \texttt{pcx pcy pcz} (creation), \texttt{p\_prod}, \texttt{parent}, \texttt{gen}, \texttt{hf}.
 
 \subsection{Analysis: figure by figure}
-All deck scripts run from the repository root and read the farm paths above; nothing is regenerated.
+All deck scripts run from the root of the presentation repository and read the data sets above; nothing is regenerated.
 
 \begin{longtable}{@{}>{\raggedright}p{0.24\linewidth}>{\raggedright}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
 \toprule
@@ -972,17 +973,17 @@ Nov-4 histograms (Sections~\ref{sec:pool}--\ref{sec:products}) & \fpath{make_his
 2018 histograms & \fpath{make_hists.py ref} & \fpath{reference_2018.h5} ($\times0.8$) $\to$ \fpath{data/ref2018.npz} \\
 charm/beauty hadrons (Fig.~\ref{fig:charm}) & \fpath{make_hists.py had} & \fpath{nov4_raw/tail} $\to$ \fpath{data/had.npz} \\
 most plots, \fpath{numbers.json} & \fpath{make_plots.py}, \fpath{make_eff_plot.py} & \fpath{data/*.npz} $\to$ \fpath{plots/} \\
-CPU (Fig.~\ref{fig:cpu}) & \fpath{make_cpu_plot.py} & \fpath{tpc_validation/log} $\to$ \fpath{plots/cpu.pdf} \\
+CPU (Fig.~\ref{fig:cpu}) & \fpath{make_cpu_plot.py} & validation \fpath{log/} $\to$ \fpath{plots/cpu.pdf} \\
 target (Fig.~\ref{fig:target}) & \fpath{make_target_sketch.py} & dimensions of \fpath{build_fairship} \\
 $p_z$--\pT (Fig.~\ref{fig:pzpt}) & \fpath{make_pzpt_full.py}, \fpath{make_pzpt_plot.py} & all rows $\to$ \fpath{data/pzpt_full.npz} \\
 per component (Fig.~\ref{fig:spectra}) & \fpath{make_pzpt_comp.py}, \fpath{make_pzpt_comp_plot.py} & \fpath{train_000..002} $\to$ \fpath{data/pzpt_comp.npz} \\
 target ratio 0.868 & \fpath{make_target_ratio.py} & \texttt{mbF} vs \texttt{mbM} $\to$ \fpath{data/target_ratio.npz} \\
-neutrinos (Fig.~\ref{fig:nu}) & \fpath{make_nu_plots.py} & \fpath{Neutrino_flux_gsimple2026/compare_hists.npz} \\
-\fair \pot check & \fpath{Muon_flux_gsimple2026/check_pot.py mbias2026_ecut1_boost1} & event headers \\
+neutrinos (Fig.~\ref{fig:nu}) & \fpath{make_nu_plots.py} & \fpath{neutrino_comparison/compare_hists.npz} \\
+\fair \pot check & \fpath{fairship2026_comparison/check_pot.py} & event headers \\
 \fair 2026 by group (Table~\ref{tab:fs2026}, Fig.~\ref{fig:fs2026}) & \fpath{python3 hist_parents_proc.py fs mbias2026_ecut1_boost1 fs_parents_proc.npz};
 \fpath{python3 hist_parents_proc.py nov4 nov4_parents_proc.npz}; \fpath{plot_prod_boost1.py} & $\to$ \fpath{fs2026_vs_nov4_prod.pdf} \\
 \fair \pT (Fig.~\ref{fig:pt}) & \fpath{hist_pt_boost1.py} & $\to$ \fpath{fs_pt_boost1.npz} \\
-Nov-4 \pT at production (Table~\ref{tab:pt}) & \fpath{pt_production/hist_pt_prod.py}, \fpath{plot_pt_prod.py} & \fpath{tpc_validation/tail/{mbF,onF}_5*.npz} $\to$ \fpath{nov4val_pt.npz} \\
+Nov-4 \pT at production (Table~\ref{tab:pt}) & \fpath{pt_production/hist_pt_prod.py}, \fpath{plot_pt_prod.py} & validation \fpath{tail/{mbF,onF}_5*.npz} $\to$ \fpath{nov4val_pt.npz} \\
 Fig.~\ref{fig:pt} & \fpath{plot_pt_grp_boost1.py} & \fpath{fs_pt_boost1.npz}, \fpath{nov4val_pt.npz}, \fpath{*_proc.npz} $\to$ \fpath{fs2026_pt_grp.pdf} \\
 \bottomrule
 \end{longtable}
@@ -990,7 +991,7 @@ Fig.~\ref{fig:pt} & \fpath{plot_pt_grp_boost1.py} & \fpath{fs_pt_boost1.npz}, \f
 \paragraph{Reading the pool.} Example of a rate with its error:
 \begin{lstlisting}[language=Python]
 import h5py, numpy as np
-with h5py.File("/disk/lhcb_data/sqasim/nov4_pool/train_000.h5") as f:   # one chunk = one spill
+with h5py.File("<pool>/train_000.h5") as f:   # one chunk = one spill
     p = np.sqrt(f["px"][:]**2 + f["py"][:]**2 + f["pz"][:]**2); w = f["weight"][:]
 sel = p > 100
 print(w[sel].sum(), np.sqrt((w[sel]**2).sum()))   # muons per spill above 100 GeV and its (under-estimated) error
