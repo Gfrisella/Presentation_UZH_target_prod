@@ -14,3 +14,4 @@ file as the main document (graphicspath also covers `plots/` and `note/figs/` wh
   cpp/tailgen/pythia_mesons.cc. The production commands in A.4 are a reconstruction (validation commands + production
   slice ranges): the exact Eiger cmds/ are only on CSCS.
 - 2026-12-04: introduction: Fig. 1 = BDF/SHiP Annual Report 2026 Fig. 2 (facility, proton target; figs/AR2026_fig2_BDF_SHiP_integration.png, extracted from ~/work_dir/SHiP_Annual_Report_2026.pdf p. 9 — the report has no dedicated target drawing), Fig. 2 = TikZ sketch (layout + muon sources inside the target). Repository github.com/Gfrisella/Zurich_Target_Production quoted under the authors and in "Authorship of the work". 27 pages.
+- 2026-12-04: \clearpage before every section; 2.1 components as itemize with sub-items (backup .bak_itemize). 32 pages.

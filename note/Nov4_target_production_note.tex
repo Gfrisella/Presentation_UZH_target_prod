@@ -205,6 +205,7 @@ the pool builder) and the production on Eiger are by S.\,R.~Qasim. The compariso
 \href{https://github.com/Gfrisella/Presentation_UZH_target_prod}{\texttt{github.com/Gfrisella/Presentation\_UZH\_target\_prod}}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{The production chain}
 \label{sec:chain}
 
@@ -213,18 +214,33 @@ the pool builder) and the production on Eiger are by S.\,R.~Qasim. The compariso
 A single minimum-bias sample would starve the rare sources: \num{3e9} protons contain only about \num{1.6e3} beauty
 hadrons (\num{5.3e-7} per proton). The proton--target process is therefore split by what produces the muon
 (Table~\ref{tab:comp}):
-\begin{description}
-\item[Minimum bias (component 0)] every muon source except open heavy flavour and the quarkonia of the Pythia event:
-$\pi$, K, hyperon decays, prompt $\eta,\omega,\rho,\phi,\eta'$ decays, $\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$, and the muons
-of the Pythia event itself ($\gamma\gamma\to\mu\mu$, Drell--Yan, W/Z). Muons with a charm or beauty ancestor, and decays of
-quarkonia made in the first Pythia event, are removed (they are counted by components 1--3). Quarkonia made later in the
-cascade (process code 7) stay in component 0.
-\item[Quarkonia (component 1)] Pythia~8 events with the same settings; only the J/$\psi$, $\psi(2S)$ and
-$\Upsilon(1S,2S,3S)$ of each event are kept and decayed (filter). No Geant4 cascade of the other particles.
-\item[Charm (component 2)] the \fair charm cascade~\cite{cascade}: in every inelastic interaction of the cascade above
-34\GeV, one $c\bar c$ pair is forced with Pythia~6 and weighted by its probability.
-\item[Beauty (component 3)] as charm with $b\bar b$ (\texttt{MSEL=5}).
-\end{description}
+\begin{itemize}
+\item \textbf{Minimum bias (component 0)}
+  \begin{itemize}
+  \item contains every muon source except open heavy flavour and the quarkonia of the Pythia event: $\pi$, K and hyperon
+        decays, prompt $\eta,\omega,\rho,\phi,\eta'$ decays, $\gamma\to\mu\mu$, $e^+e^-\to\mu\mu$, and the muons of the
+        Pythia event itself ($\gamma\gamma\to\mu\mu$, Drell--Yan, W/Z);
+  \item muons with a charm or beauty ancestor, and decays of quarkonia made in the first Pythia event, are removed (they
+        are counted by components 1--3);
+  \item quarkonia made later in the cascade (process code 7) stay in this component.
+  \end{itemize}
+\item \textbf{Quarkonia (component 1)}
+  \begin{itemize}
+  \item Pythia~8 events with the same settings as minimum bias;
+  \item only the J/$\psi$, $\psi(2S)$ and $\Upsilon(1S,2S,3S)$ of each event are kept and decayed (filter);
+  \item no Geant4 cascade of the other particles.
+  \end{itemize}
+\item \textbf{Charm (component 2)}
+  \begin{itemize}
+  \item the \fair charm cascade~\cite{cascade}: in every inelastic interaction of the cascade above 34\GeV, one $c\bar c$
+        pair is forced with Pythia~6;
+  \item each pair is weighted by its probability, so every proton makes charm.
+  \end{itemize}
+\item \textbf{Beauty (component 3)}
+  \begin{itemize}
+  \item as charm, with a forced $b\bar b$ pair (\texttt{MSEL=5}).
+  \end{itemize}
+\end{itemize}
 Each sample is normalised to its own number of simulated protons (or Pythia events), and the four are added. There is no
 double counting.
 
@@ -281,6 +297,7 @@ costs 6.8\,ms. One core alone would need about 1.2 years.
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Settings}
 \label{sec:settings}
 
@@ -424,6 +441,7 @@ $\eta'$, J/$\psi$, $\Upsilon$, $\tau$ and B$_s$ decays were clean in \num{9.6e6}
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Geant4 propagation and the muon sources}
 \label{sec:g4}
 
@@ -503,6 +521,7 @@ The merged pool has no parent or event identifier (Section~\ref{sec:pool}), so t
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Normalisation and the muon pool}
 \label{sec:pool}
 
@@ -552,6 +571,7 @@ momentum.}
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Products}
 \label{sec:products}
 
@@ -592,6 +612,7 @@ per bin (\fpath{make_pzpt_comp.py} $\to$ \fpath{data/pzpt_comp.npz}, \fpath{make
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Validation and comparisons}
 \label{sec:valid}
 
@@ -759,6 +780,7 @@ statistics & \num{3e9} min.\ bias protons, weighted & \num{9.76e8}\,\pot (no boo
 \end{table}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Neutrinos (Nov-9 production)}
 \label{sec:nu}
 
@@ -805,6 +827,7 @@ $\bar\nu_\tau$ & -- & -- & -- & \num{8.0e8} & \num{1.58e9} & 0.51 \\
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\clearpage
 \section{Strengths, limitations and open points}
 \label{sec:summary}
 
