@@ -1,5 +1,5 @@
 % ============================================================================
-% SHiP internal note: the Nov-4 target muon production (Zurich)
+% SHiP internal note: the Zurich Target Production Sample (ZTPS), formerly ``ZTPS''
 % Layout as the note "Optimized Muon Shield with Tuned Return Yoke".
 % Compile: lualatex (or pdflatex) Nov4_target_production_note.tex, twice.
 % Figures: ../plots (shared with the deck) and figs/. Works from this folder or from the repository root.
@@ -34,7 +34,7 @@
         backgroundcolor=\color{gray!6},rulecolor=\color{gray!40},keepspaces=true}
 \setlist{itemsep=1pt,topsep=3pt}
 
-\newcommand{\NovF}{Nov-4\xspace}
+\newcommand{\NovF}{ZTPS\xspace}
 \newcommand{\fair}{\textsc{FairShip}\xspace}
 \newcommand{\pT}{\ensuremath{p_\mathrm{T}}\xspace}
 \newcommand{\pprod}{\ensuremath{p_\mathrm{prod}}\xspace}
@@ -62,7 +62,7 @@
 \vspace*{1.2cm}
 {\bf\boldmath\huge
 \begin{center}
-The Nov-4 muon source:\\ a weighted simulation of the muons\\ from the SHiP target
+The Zurich Target Production Sample (ZTPS):\\ a weighted simulation of the muons\\ from the SHiP target
 \end{center}}
 
 \vspace*{0.8cm}
@@ -79,8 +79,8 @@ $^2$CERN, Geneva, Switzerland\\}
 \vspace{\fill}
 \begin{abstract}\small
 \noindent
-This note documents the ``Nov-4'' production of the muons that leave the SHiP target, made on 4~November~2026 at CSCS
-(Eiger) and used as the muon source of the veto and muon-shield studies. One spill of \num{4e13} protons on target
+This note documents the Zurich Target Production Sample (ZTPS) of the muons that leave the SHiP target, made on
+4~November~2026 at CSCS (Eiger; called ``Nov-4'' in earlier presentations) and used as the muon source of the veto and muon-shield studies. One spill of \num{4e13} protons on target
 (\pot) of 400\GeV is described by four separately normalised samples: minimum bias (\num{3e9} protons), quarkonia
 (\num{5e10} filtered Pythia events), charm and beauty (forced, \num{3e7} and \num{1e7} protons). The first collision is
 simulated with Pythia~8.223 (Pythia~6.4.28 for the charm and beauty cascade). The hadron cascade in the 2026 \fair target
@@ -112,7 +112,7 @@ mesons ($\eta,\omega,\rho,\phi,\eta'$), from charm and quarkonium decays and fro
 shield and reach the decay volume are rare and hard ($p\gtrsim100$--$200\GeV$, small angle). An analog simulation spends
 almost all of its CPU time on soft particles, so it gives few muons where they matter.
 
-The Nov-4 production was made to fill this region. It is a full simulation (Pythia + Geant4 in the real 2026 target), but
+The ZTPS production was made to fill this region. It is a full simulation (Pythia + Geant4 in the real 2026 target), but
 it is weighted: decays that can give a muon are forced and repeated, soft secondaries are thinned, and the rare sources
 (quarkonia, charm, beauty) are simulated in their own samples. Each stored muon carries a weight equal to the number of real
 muons per spill it stands for. Figure~\ref{fig:ar} shows where the target sits in the facility and Fig.~\ref{fig:sketch} what is simulated. This note collects what was presented in the deck ``The Nov-4 muon
@@ -125,7 +125,7 @@ limitations and open points. Appendix~\ref{app:repro} gives the reproduction rec
 \centering
 \includegraphics[width=\linewidth]{AR2026_fig2_BDF_SHiP_integration.png}
 \caption{The BDF target complex and SHiP in TCC8 and ECN3 (from the BDF/SHiP Annual Report 2026~\cite{AR2026},
-Figure~2). The Nov-4 production simulates the proton target (left) up to the downstream face of the target station.}
+Figure~2). The ZTPS production simulates the proton target (left) up to the downstream face of the target station.}
 \label{fig:ar}
 \end{figure}
 
@@ -154,8 +154,8 @@ Figure~2). The Nov-4 production simulates the proton target (left) up to the dow
   \node[lab] at (7.3,1.25) {muon shield (MS1--MS7)};
   \fill[gray!8] (9.6,1.5) rectangle (12.4,3.7); \draw[gray] (9.6,1.5) rectangle (12.4,3.7);
   \node[lab] at (11.0,2.6) {SND, decay\\volume, veto,\\spectrometer};
-  \draw[decorate,decoration={brace,amplitude=2mm}] (-0.2,4.25) -- (3.75,4.25) node[lab,midway,above=2.5mm]{\textbf{Nov-4 simulation} (this note)};
-  \draw[decorate,decoration={brace,amplitude=2mm}] (5.4,4.25) -- (12.4,4.25) node[lab,midway,above=2.5mm]{uses the Nov-4 muons as input (not in this note)};
+  \draw[decorate,decoration={brace,amplitude=2mm}] (-0.2,4.25) -- (3.75,4.25) node[lab,midway,above=2.5mm]{\textbf{ZTPS simulation} (this note)};
+  \draw[decorate,decoration={brace,amplitude=2mm}] (5.4,4.25) -- (12.4,4.25) node[lab,midway,above=2.5mm]{uses the ZTPS muons as input (not in this note)};
   % ---------------- bottom: what happens inside the target
   \begin{scope}[yshift=-0.6cm]
   \draw[gray!60,rounded corners] (-1.9,-3.3) rectangle (12.9,1.0);
@@ -185,7 +185,7 @@ Figure~2). The Nov-4 production simulates the proton target (left) up to the dow
   \node[lab,align=left,anchor=west] at (10.5,-1.0) {muons made with\\$E>10$\,GeV,\\Geant4 transport\\to the recording\\plane; one row\\each, weight $w$\\= real muons\\per spill};
   \end{scope}
 \end{tikzpicture}
-\caption{Sketch of what the Nov-4 production simulates (not to scale). Top: the target station, where the muons are
+\caption{Sketch of what the ZTPS production simulates (not to scale). Top: the target station, where the muons are
 recorded, and the downstream systems that use them. Bottom: the muon sources inside the target and how each is
 simulated (Sections~\ref{sec:settings}--\ref{sec:g4}).}
 \label{fig:sketch}
@@ -251,7 +251,7 @@ double counting.
 
 \begin{table}[htb]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{The four components of the Nov-4 production. ``Protons'' is the \texttt{events} entry of \fpath{pool.json}.
+\caption{The four components of the ZTPS production. ``Protons'' is the \texttt{events} entry of \fpath{pool.json}.
 The equivalent protons for charm and beauty are the number of unforced protons that would give the same number of heavy
 hadrons.}
 \label{tab:comp}
@@ -549,6 +549,12 @@ python3 bin/build_pool_v5.py --src <production>/tail --out <pool> --pot 4e13 --t
 the source events, selected by a hash of component, slice and event). In total 2\,620\,986\,919 rows, about \num{9.7e7} per chunk (5\,GB each).
 \item Each chunk is scaled per component to the flux of the whole pool, so \textbf{each chunk is one spill on its own}
 (mean weight about 480 per row). When several chunks are used, divide by their number.
+\item \textbf{Threshold.} The 10\GeV threshold applies at \emph{production}: 45\,\% of the weight leaves the target below
+10\GeV (Section~\ref{sec:g4}). In the 2018 \fair sample only 0.6\,\% of the weight is below 10\GeV at the same plane, so a
+comparison with it, or with any sample cut at the exit, should require $p>10\GeV$ at the exit.
+\item \textbf{Use in place of the 2018 sample.} The recording plane is the one of the 2018 muon file used as input of the
+muon-shield studies, in the same frame, with the same columns and PDG convention, so a chunk can replace that file directly.
+The weights are per spill of \num{4e13}\,\pot; multiply them by 1.25 for the \num{5e13} normalisation of the 2018 file.
 \item Columns: \texttt{px py pz} [GeV] and \texttt{x y z} [m] at the recording plane; \texttt{pdg} (PDG id, 13 $=\mu^-$);
 \texttt{weight} (muons per spill); \texttt{pool\_index}; \texttt{component} (0 min.\ bias, 1 quarkonia, 2 charm, 3 beauty);
 \texttt{gen} (process code, Section~\ref{sec:g4}); \texttt{parent} (parent PDG id); \texttt{p\_prod} (momentum magnitude at
@@ -642,7 +648,7 @@ exit, so it is a different cut.
 \item Software: 2018 used Geant4~10.1 QGSP\_BERT\_HP\_PEN; we use 11.2 FTFP\_BERT.
 \end{itemize}
 With the 2018 target, the 2018 software (Geant4~10.1.p03 + Pythia~8.223) and the 2018 weighting, our chain reproduces the 2018
-sample to \textbf{1.016} (0.99--1.03 per bin). With everything new, Nov-4 / 2018 is \textbf{1.06} above 25\GeV: min.\ bias
+sample to \textbf{1.016} (0.99--1.03 per bin). With everything new, ZTPS / 2018 is \textbf{1.06} above 25\GeV: min.\ bias
 1.08 (1.05--1.19 per bin), quarkonia 1.01, charm 0.99, beauty 0.98 (Fig.~\ref{fig:2018}). By parent: $\pi$ 0.73 and K 0.68 (the
 longer W absorbs more mesons before they decay), $\eta\,\omega\,\rho\,\phi\,\eta'$ $\times$2.76 (the Dalitz muons), $\gamma$
 0.99, quarkonia 1.01, charm 0.99.
@@ -651,7 +657,7 @@ longer W absorbs more mesons before they decay), $\eta\,\omega\,\rho\,\phi\,\eta
 \centering
 \includegraphics[width=0.85\linewidth]{cmp_p.pdf}\\
 \includegraphics[width=0.85\linewidth]{cmp_pt_grp.pdf}
-\caption{Nov-4 vs the 2018 \fair sample: momentum (top) and \pT and parents (bottom); Nov-4 \pT at the exit, 2018 at
+\caption{ZTPS vs the 2018 \fair sample: momentum (top) and \pT and parents (bottom); ZTPS \pT at the exit, 2018 at
 production (\fpath{make_hists.py ref}, \fpath{make_plots.py}).}
 \label{fig:2018}
 \end{figure}
@@ -670,31 +676,31 @@ and there are no duplicate (run, event) pairs. 1.1\,\% of the events are stored.
 \item Not used: the post-target plane of the 26.09 files, which the producers' README says not to use.
 \end{itemize}
 
-\paragraph{Method.} We compare the MCTracks: every muon track made before the Nov-4 recording plane
-(\texttt{fStartZ} $<213.5$\,cm), with its momentum at creation, against Nov-4 minimum bias + quarkonia (\texttt{component} $\le1$,
+\paragraph{Method.} We compare the MCTracks: every muon track made before the ZTPS recording plane
+(\texttt{fStartZ} $<213.5$\,cm), with its momentum at creation, against ZTPS minimum bias + quarkonia (\texttt{component} $\le1$,
 \fpath{train_000}--\fpath{002}) at \pprod. Charm is left out, because Mbias2026 has no charm. \fair also counts muons that stop inside the target,
-while Nov-4 counts only those that reach the exit.
+while ZTPS counts only those that reach the exit.
 
 \paragraph{Common labelling.} A muon made inside a Geant4 hadronic interaction (\fair \texttt{fProcID} $=23$, the decaying
-meson is not stored) has the \emph{projectile} ($\pi$, K, p, n, hyperon) as its mother in \fair. Nov-4 labels it with the
+meson is not stored) has the \emph{projectile} ($\pi$, K, p, n, hyperon) as its mother in \fair. ZTPS labels it with the
 meson that decayed (\texttt{gen}~7). With the original labels, \fair seemed to have 43 times more hyperon muons, but all of them are
 \texttt{fProcID} 23. Script \fpath{hist_parents_proc.py} uses these common groups:
-$\pi$/K decay (\fair mother $\pi$/K and \texttt{fProcID} $\ne23$; Nov-4 parent $\pi$/K, \texttt{gen} $\ne7$); prompt
+$\pi$/K decay (\fair mother $\pi$/K and \texttt{fProcID} $\ne23$; ZTPS parent $\pi$/K, \texttt{gen} $\ne7$); prompt
 $\eta\,\omega\,\rho\,\phi\,\eta'$ from the p--p collision (same mothers, not 23 / not 7); ``inside cascade interactions''
-(\fair \texttt{fProcID} 23 with any non-charm mother; Nov-4 \texttt{gen} 7); $\gamma$; quarkonia; hyperon decays; other.
+(\fair \texttt{fProcID} 23 with any non-charm mother; ZTPS \texttt{gen} 7); $\gamma$; quarkonia; hyperon decays; other.
 Quarkonia and charm are assigned by mother first.
 
 \paragraph{Result.} The results are in Table~\ref{tab:fs2026} and Fig.~\ref{fig:fs2026}. The total is 1.07--1.09 from 10 to 300\GeV. The flux from muons made inside cascade
 interactions is 1.86 times higher in \fair, and the ratio rises with momentum. This group is 13\,\% of the \fair flux at 25--100\GeV. Above
-25\GeV \fair has no hyperon-decay muons, where about 27 were expected from the Nov-4 rate.
+25\GeV \fair has no hyperon-decay muons, where about 27 were expected from the ZTPS rate.
 
 \begin{table}[htb]
 \centering\small
-\caption{\fair Mbias2026 (no boost) / Nov-4 at production momentum, same labelling, $\pprod>25\GeV$, charm excluded.}
+\caption{\fair Mbias2026 (no boost) / ZTPS at production momentum, same labelling, $\pprod>25\GeV$, charm excluded.}
 \label{tab:fs2026}
 \footnotesize\begin{tabular}{@{}lc@{\hspace{0.8cm}}lc@{}}
 \toprule
-group & FS / Nov-4 & ``inside cascade interactions'' vs \pprod & FS / Nov-4 \\
+group & FS / ZTPS & ``inside cascade interactions'' vs \pprod & FS / ZTPS \\
 \midrule
 $\pi$ decay & $1.052\pm0.004$ & 10--25\GeV & 1.46 \\
 K decay & 1.027 & 25--50\GeV & 1.76 \\
@@ -712,7 +718,7 @@ total (no charm) & 1.086 & & \\
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.9\linewidth]{fs2026_vs_nov4_prod.pdf}
-\caption{\fair Mbias2026 (no boost) vs Nov-4 at production momentum, per group with the common labelling
+\caption{\fair Mbias2026 (no boost) vs ZTPS at production momentum, per group with the common labelling
 (\fpath{hist_parents_proc.py} $\to$ \fpath{fs_parents_proc.npz}, \fpath{nov4_parents_proc.npz}; \fpath{plot_prod_boost1.py}).}
 \label{fig:fs2026}
 \end{figure}
@@ -722,21 +728,21 @@ is broadened by multiple scattering in the W: compared with \fair at creation, i
 creation (\texttt{pcx}, \texttt{pcy}, \texttt{pcz}). From it we take minimum bias \texttt{mbF} ($64\times\num{2e4}$ protons, \texttt{hf}$=0$,
 quarkonia of the Pythia event removed as in the pool builder) and quarkonia \texttt{onF} ($16\times\num{2e6}$ events), with weight
 $w_\text{decay}/n_\text{rep}\times\num{4e13}/N_\text{events}$ and $\pprod\geq25\GeV$
-(\fpath{Nov4_Target_Production/pt_production/hist_pt_prod.py} $\to$ \fpath{nov4val_pt.npz}). The normalisation of this run agrees with the pool: min.\ bias
+(\texttt{Gfrisella/Zurich\_Target\_Production}, \fpath{pt_production/hist_pt_prod.py} $\to$ \fpath{nov4val_pt.npz}). The normalisation of this run agrees with the pool: min.\ bias
 \num{3.986e10} vs \num{3.954e10} per spill, quarkonia \num{1.81e8} vs \num{1.86e8}. Its exit \pT agrees with the pool's to
-1\,\% per bin up to 2\GeV. The results are in Table~\ref{tab:pt} and Fig.~\ref{fig:pt}. At production, \fair / Nov-4 is 1.0--1.2 at every \pT (total 1.08, mean \pT 0.43 vs 0.42\GeV), slightly harder
+1\,\% per bin up to 2\GeV. The results are in Table~\ref{tab:pt} and Fig.~\ref{fig:pt}. At production, \fair / ZTPS is 1.0--1.2 at every \pT (total 1.08, mean \pT 0.43 vs 0.42\GeV), slightly harder
 around 1\GeV.
 
 \begin{table}[htb]
 \centering\small
-\caption{\fair / Nov-4 vs \pT, $\pprod>25\GeV$, minimum bias + quarkonia.}
+\caption{\fair / ZTPS vs \pT, $\pprod>25\GeV$, minimum bias + quarkonia.}
 \label{tab:pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \pT [GeV] & 0--0.2 & 0.2--0.5 & 0.5--1 & 1--1.5 & 1.5--2 & 2--3 \\
 \midrule
-Nov-4 at production (validation run) & 1.01 & 1.07 & 1.14 & 1.20 & 1.01 & 1.09 \\
-Nov-4 at the exit (pool) & 1.84 & 1.18 & 0.76 & 0.77 & 1.04 & 1.47 \\
+ZTPS at production (validation run) & 1.01 & 1.07 & 1.14 & 1.20 & 1.01 & 1.09 \\
+ZTPS at the exit (pool) & 1.84 & 1.18 & 0.76 & 0.77 & 1.04 & 1.47 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -744,7 +750,7 @@ Nov-4 at the exit (pool) & 1.84 & 1.18 & 0.76 & 0.77 & 1.04 & 1.47 \\
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.9\linewidth]{fs2026_pt_grp.pdf}
-\caption{Left: \pT at production, \fair (creation) vs Nov-4 (validation run); dashed: the pool's exit \pT; ratio with errors
+\caption{Left: \pT at production, \fair (creation) vs ZTPS (validation run); dashed: the pool's exit \pT; ratio with errors
 on the right axis. Right: flux by group with the common labelling. $\pprod>25\GeV$, charm excluded
 (\fpath{hist_pt_boost1.py} $\to$ \fpath{fs_pt_boost1.npz}; \fpath{plot_pt_grp_boost1.py}).}
 \label{fig:pt}
@@ -762,11 +768,11 @@ files. Table~\ref{tab:diff} lists the differences.
 
 \begin{table}[htb]
 \centering\footnotesize
-\caption{Nov-4 vs \fair Mbias2026 / master.}
+\caption{ZTPS vs \fair Mbias2026 / master.}
 \label{tab:diff}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright}p{0.17\linewidth}>{\raggedright}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-& Nov-4 & \fair Mbias2026 / master \\
+& ZTPS & \fair Mbias2026 / master \\
 \midrule
 target & \fair 2026 (19 W plates, 144\,cm W) & same \\
 first collision & Pythia 8.223, Monash, \texttt{SoftQCD:inelastic} + $\gamma\gamma\to\mu\mu$, prompt $\gamma$, W/Z & Pythia 8 ($\geq8.318$ in master; 26.09 version not stored), Monash (FTFT optional), same processes \\
@@ -791,7 +797,7 @@ The same code was run in neutrino mode on 9~Nov~2026 (\fpath{tail_produce.py --n
 Pythia~8.223 and Geant4~11.2 FTFP\_BERT, follows hadrons above 1.1\GeV (muons above 10\GeV), and records every neutrino with $E\geq1\GeV$ and
 $\theta\leq0.3$\,rad at its production point. There are three parts of \num{1e7} protons each: min.\ bias ($500\times\num{2e4}$,
 heavy-flavour descendants removed), charm ($1000\times\num{1e4}$, forced, 50\,\% of the hadrons kept with weight 2) and beauty
-($400\times\num{2.5e4}$, from the Nov-4 beauty hadrons, 5\,\% kept). The weight per spill is
+($400\times\num{2.5e4}$, from the ZTPS beauty hadrons, 5\,\% kept). The weight per spill is
 $w_\text{decay}\times\num{4e13}/(N_\text{p}\,n_\text{rep})$, so one row stands for about \num{4e6} neutrinos. The raw files are on the UZH farm (available from the authors).
 Per spill ($E>1\GeV$, $\theta<0.3$): $\nu_\mu$ \num{2.2e11}, $\bar\nu_\mu$ \num{1.6e11}, $\nu_e$ \num{2.2e10}, $\bar\nu_e$
 \num{2.1e10}, $\nu_\tau+\bar\nu_\tau$ \num{3.1e9}.
@@ -851,7 +857,14 @@ the same statistics above 250\GeV needs \num{2.2e13}\,\pot, i.e.\ $\gtrsim\num{4
 $\sigma=1.6$\,cm (both on top of the 5\,cm painting). The muon distributions at the recording plane are therefore slightly
 too narrow in $x$ and $y$. Because the painting and the smearing only shift the impact point, the effect could be
 corrected without rerunning by adding an extra Gaussian shift of $\sqrt{1.6^2-0.8^2}=1.39$\,cm to the positions of all
-muons of a proton. This neglects the target edges, which are far from the beam.
+muons of a proton. This neglects the target edges, which are far from the beam. The pool has no event identifier, so
+with the pool alone the shift can only be drawn per muon, which loses the common shift of the muons of one proton.
+\item Beam direction: the protons are parallel to the beam axis. The dilution dipoles give each proton an outward angle
+of about 0.4\,mrad at the 5\,cm painting radius, plus a divergence correlated with its position in the spot; this is not
+included. It can be added a posteriori by rotating the momentum of each muon, but the pool does not store the impact
+point of the proton, so the position of the muon at the exit has to be used in its place. This is a good approximation
+for muons that leave near the beam spot, which include most hard muons, and a poor one for muons that leave at large
+radius.
 \item Weighted, correlated rows: $n_\text{eff}\approx\num{3e8}$ for \num{2.62e9} rows; errors should be summed per parent.
 \item Muons only: soft particles are mostly dropped, muons are made with $E>10\GeV$, and there is one recording plane; no hadrons, $\gamma$, $e$ or neutrons.
 \item No production direction in the pool (only $|\pprod|$); \pT at production only from the validation run.
@@ -970,7 +983,7 @@ All deck scripts run from the root of the presentation repository and read the d
 figure / number & script & input $\to$ output \\
 \midrule
 \endhead
-Nov-4 histograms (Sections~\ref{sec:pool}--\ref{sec:products}) & \fpath{make_hists.py nov4} & \fpath{train_000..002.h5} $\to$ \fpath{data/nov4.npz} \\
+ZTPS histograms (Sections~\ref{sec:pool}--\ref{sec:products}) & \fpath{make_hists.py nov4} & \fpath{train_000..002.h5} $\to$ \fpath{data/nov4.npz} \\
 2018 histograms & \fpath{make_hists.py ref} & \fpath{reference_2018.h5} ($\times0.8$) $\to$ \fpath{data/ref2018.npz} \\
 charm/beauty hadrons (Fig.~\ref{fig:charm}) & \fpath{make_hists.py had} & \fpath{nov4_raw/tail} $\to$ \fpath{data/had.npz} \\
 most plots, \fpath{numbers.json} & \fpath{make_plots.py}, \fpath{make_eff_plot.py} & \fpath{data/*.npz} $\to$ \fpath{plots/} \\
@@ -984,7 +997,7 @@ neutrinos (Fig.~\ref{fig:nu}) & \fpath{make_nu_plots.py} & \fpath{neutrino_compa
 \fair 2026 by group (Table~\ref{tab:fs2026}, Fig.~\ref{fig:fs2026}) & \fpath{python3 hist_parents_proc.py fs mbias2026_ecut1_boost1 fs_parents_proc.npz};
 \fpath{python3 hist_parents_proc.py nov4 nov4_parents_proc.npz}; \fpath{plot_prod_boost1.py} & $\to$ \fpath{fs2026_vs_nov4_prod.pdf} \\
 \fair \pT (Fig.~\ref{fig:pt}) & \fpath{hist_pt_boost1.py} & $\to$ \fpath{fs_pt_boost1.npz} \\
-Nov-4 \pT at production (Table~\ref{tab:pt}) & \fpath{pt_production/hist_pt_prod.py}, \fpath{plot_pt_prod.py} & validation \fpath{tail/{mbF,onF}_5*.npz} $\to$ \fpath{nov4val_pt.npz} \\
+ZTPS \pT at production (Table~\ref{tab:pt}) & \fpath{pt_production/hist_pt_prod.py}, \fpath{plot_pt_prod.py} & validation \fpath{tail/{mbF,onF}_5*.npz} $\to$ \fpath{nov4val_pt.npz} \\
 Fig.~\ref{fig:pt} & \fpath{plot_pt_grp_boost1.py} & \fpath{fs_pt_boost1.npz}, \fpath{nov4val_pt.npz}, \fpath{*_proc.npz} $\to$ \fpath{fs2026_pt_grp.pdf} \\
 \bottomrule
 \end{longtable}
