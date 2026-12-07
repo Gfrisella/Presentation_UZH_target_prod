@@ -806,7 +806,7 @@ The reference is the \fair GSimple 2026 flux of A.~Iuliano (production \texttt{f
 \num{1.6142e7} neutrinos, \num{1.4646e9}\,\pot (\texttt{meta}), flux window at $z_\text{FS}=4.347$\,m, $E>0.5\GeV$, weight 1
 (Mbias) or 1.575--1.684 (cascade). It was converted with \fpath{convert_gsimple.py} to the veto frame and straight lines, and compared with
 \fpath{compare_flux.py} (both in \texttt{Gfrisella/Zurich\_Target\_Production}, folder \fpath{neutrino_comparison/}). The results are in Table~\ref{tab:nu} and Fig.~\ref{fig:nu}. $\nu_\mu$ and $\bar\nu_\mu$ agree to 1--2\,\% (1.01/1.02 in the vessel acceptance), which means that $\pi$/K production and decay agree. In GSimple, $\nu_e$ and
-$\bar\nu_e$ from minimum bias are 22--31\,\% lower (a likely explanation, still to be checked, is in Appendix~\ref{app:nue}), charm is about 20\,\% lower, and $\nu_\tau$ is 0.52. The $\nu_\tau$ difference points to the D$_s$ fraction or
+$\bar\nu_e$ from minimum bias are 22--31\,\% lower (Geant4's decay tables have no semileptonic channels for K$_S$ and hyperons, and \fair lets Geant4 decay them: Appendix~\ref{app:nue}), charm is about 20\,\% lower, and $\nu_\tau$ is 0.52. The $\nu_\tau$ difference points to the D$_s$ fraction or
 the D$_s\to\tau\nu$ branching ratio: $\nu_\tau/\nu_\mu$ in charm is 0.10 (GSimple) vs 0.15 (ours).
 
 \begin{table}[htb]
@@ -877,7 +877,7 @@ radius.
 \item Muons from mesons decaying inside cascade interactions: \fair has 1.86 times more (1.5 at 10\GeV, 3.6 above 200\GeV). Candidate cause:
 Geant4~11.2 FTFP\_BERT vs $\geq11.3$ FTFP\_BERT\_HP\_EMZ. A rerun of the validation setup with the \fair physics list would test it.
 \item Pythia 8.223 vs 8.316 above 200\GeV (factor 0.3--0.6): to be compared with the SHiP muon-flux measurement~\cite{muflux}.
-\item Minimum-bias $\nu_e$/$\bar\nu_e$ (GSimple 0.78/0.69): most likely the K$_S$ and hyperon semileptonic decays, which Geant4 lacks; to be checked (Appendix~\ref{app:nue}).
+\item Minimum-bias $\nu_e$/$\bar\nu_e$ (GSimple 0.78/0.69): Geant4 has no semileptonic K$_S$ and hyperon channels and \fair leaves these decays to Geant4 (checked in the code); that they explain the whole difference is still to be confirmed with the GSimple parents (Appendix~\ref{app:nue}).
 \item Charm normalisation and D$_s$ fraction: Zurich vs Cascade2026P8 (factor 2 in $\nu_\tau$). Quarkonia and charm at
 $\pT>1.5\GeV$ have few events.
 \item The merged pool has no parent or event identifier. Per-parent errors and real $\mu^+\mu^-$ pairs need the raw files, which are only on CSCS
@@ -1014,7 +1014,7 @@ With $N$ chunks, sum them and divide the rate by $N$ (and the error by $N$).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \clearpage
-\section{The minimum-bias $\nu_e$ difference: a hypothesis to be checked}
+\section{The minimum-bias $\nu_e$ difference: decay channels missing in Geant4}
 \label{app:nue}
 
 Without the charm and beauty cascade, the GSimple 2026 flux (rows with weight 1) and the Zurich Nov-9 flux (minimum bias,
@@ -1046,13 +1046,34 @@ hyperons ($\Lambda$, $\Sigma$) & 2.3\,\% & 7\,\% & $\approx0$ & 0.1\,\% \\
 \end{tabular}
 \end{center}
 
-\paragraph{Hypothesis.}
+\paragraph{Decay tables (checked in the code).} The decay channels of a particle in Geant4 are part of its particle
+definition, not of the physics list: FTFP\_BERT, QGSP\_BERT and their HP or EMZ variants all use the same table. The
+definitions in the Geant4 sources (\fpath{source/particles/hadrons/mesons/src/G4KaonZeroShort.cc},
+\fpath{.../barions/src/G4Lambda.cc}, \fpath{G4SigmaMinus.cc}, \fpath{G4XiMinus.cc}; read at the tags 10.1.3, 11.2.0,
+11.3.0 and 11.4.0, identical in all of them) have no semileptonic channel, while Pythia~8 has them all:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+particle & Geant4 channels & missing in Geant4 (BR in Pythia 8) \\
+\midrule
+K$_S$ & $\pi^+\pi^-$ 69.20\,\%, $\pi^0\pi^0$ 30.69\,\% & $\pi^\pm e^\mp\nu$, $\num{7.0e-4}$ \\
+$\Lambda$ & $p\pi^-$ 63.9\,\%, $n\pi^0$ 35.8\,\% & $pe\bar\nu$, $\num{8.3e-4}$ \\
+$\Sigma^-$ & $n\pi^-$ 100\,\% & $ne\bar\nu$, $\num{1.0e-3}$ \\
+$\Xi^-$ & $\Lambda\pi^-$ 100\,\% & $\Lambda e\bar\nu$, $\num{5.6e-4}$ \\
+K$_L$ & $\pi e\nu$ 40.5\,\%, $\pi\mu\nu$ 27.0\,\%, $3\pi$ & none \\
+\bottomrule
+\end{tabular}
+\end{center}
+In \fair, \fpath{run_fixedTarget.py} keeps the hadrons with $c\tau>1$\,mm stable in Pythia, so K$_S$ and the hyperons are
+decayed by Geant4. The VMC configuration (\fpath{gconfig/g4config.in}) sends only the J/$\psi$ to the external Pythia~8
+decayer (\texttt{/mcPhysics/setExtDecayerSelection J/psi}). The K$_S$ and hyperons of Mbias2026, and of the GSimple flux
+made from it, therefore never give a $\nu_e$.
+
+\paragraph{Consequences.}
 \begin{itemize}
-\item Geant4's decay tables have no semileptonic channels for K$_S$ (K$_S\to\pi e\nu$, BR $7\times10^{-4}$) or for the
-hyperons ($\Lambda\to pe\bar\nu$, $\Sigma^-\to ne\bar\nu$, \dots). \fair decays these particles with Geant4, so in GSimple
-they give no neutrino.
 \item Our transport takes the channels missing in Geant4 from Pythia (\fpath{tailtransport.cc}, forced decays), so our flux
-contains them. They are real decays: if the hypothesis holds, GSimple misses them, rather than us overcounting.
+contains them. They are real decays: GSimple misses them, rather than us overcounting.
 \item Removing them from our flux predicts GSimple/Zurich $\approx1-0.22-0.02=0.75$ for $\nu_e$ and $\approx1-0.27-0.07=0.66$
 for $\bar\nu_e$, against the measured 0.78 and 0.69. For $\nu_\mu$ their share is about 1\,\%, consistent with the agreement.
 The remaining $\approx3$\,\% is of the size of the small GSimple excess in $\nu_\mu$.
@@ -1063,15 +1084,17 @@ branching ratio, while a K$_L$ decays semileptonically 40\,\% of the time but us
 $\sim\lambda_\text{int}/\gamma c\tau\sim10^{-3}$). The two contributions are therefore of the same order, as found.
 \end{itemize}
 
-\paragraph{What has to be checked.}
+\paragraph{What remains to be checked.} The missing channels are established; whether they account for the whole
+difference is not yet:
 \begin{itemize}
 \item GSimple has no parent in our converted file (\texttt{type} is always 0). The parent species (\texttt{ptype}) should be
 read from the original GSimple file, or from the \fair Mbias2026 events, to confirm that no $\nu_e$ comes from K$_S$ or hyperons.
 \item Recount the Zurich flux without the K$_S$ and hyperon parents and compare directly with GSimple, as a function of energy.
-\item Check in the Geant4 version used by \fair (11.4.3 in 26.11) that the K$_S$ and hyperon decay tables still lack these channels.
 \item Check the absolute K$_S$ contribution: K$_S$ production per proton and the decay probability before interaction in our
 transport, against a simple estimate or an analog Geant4 run with the channel added.
-\item If confirmed, the same applies to any production set up like \fair, and the decay tables should be completed there.
+\item The same applies to any production that leaves these decays to Geant4. In \fair the fix is to add K$_S$ and the
+hyperons to the external-decayer selection (\texttt{/mcPhysics/setExtDecayerSelection kaon0S lambda sigma- xi- \ldots}), so
+that Pythia~8 decays them, or to add the channels to the Geant4 decay tables at initialisation.
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
