@@ -85,3 +85,4 @@ optimisation) and the Nov-9 neutrino production were made, with comparisons. 28 
 - 2026-12-04: note: Section 3.5 (bugs) removed.
 - 2026-12-04: note: personal paths removed; weight windows + comparison scripts added to the Zurich_Target_Production repo (see note/README.md).
 - 2026-12-07: new slide 28 "Without the cascade: minimum bias only": neutrino comparison with GSimple Mbias part (wgt 1) vs Zurich nuMB hf==0 (make_nu_mb_hists.py -> data/nu_mb.npz; make_nu_plots.py -> plots/nu_cmp_mb.pdf). Ratios nu_mu 0.99, nubar_mu 1.01, nu_e 0.78, nubar_e 0.69. Deck 35 pages.
+- 2026-12-07: note Appendix B "The minimum-bias nu_e difference: a hypothesis to be checked" (Zurich parents: K_S 22/27 %, hyperons 2/7 % of nu_e/nubar_e; Geant4 lacks K_S and hyperon semileptonic channels -> predicts 0.75/0.66 vs measured 0.78/0.69; list of checks). Pointer from Sec. 8 and a new open point. Backup .bak_nue. 34 pages.
